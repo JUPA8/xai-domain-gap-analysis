@@ -7,7 +7,7 @@ output to input. Attribution maps that stay correlated with the original
 after full randomization are not truly model-dependent (FAIL — excluded
 from DGS computation).
 
-Tests: Grad-CAM, Integrated Gradients, ScoreCAM.
+Tests: Grad-CAM, Multi-scale Grad-CAM, Integrated Gradients, ScoreCAM.
 """
 
 import sys, io
@@ -27,15 +27,16 @@ from xai.gradcam import gradcam as compute_gradcam, resolve_layer
 from xai.scorecam import scorecam as compute_scorecam
 from xai.integrated_gradients import integrated_gradients, smoothgrad_ig
 
-# ---- config ----
+#  config 
 CHECKPOINT     = "best_model.pt"
 PASS_THRESHOLD = 0.3    # fully-randomized Spearman ρ must drop below this (Adebayo et al. 2018)
 IG_STEPS       = 50     # reduced steps for IG here — precision not needed, direction is
 IG_SMOOTHGRAD  = True   # SmoothGrad: blurred baseline failed (ρ↑); averaging noisy IG maps reduces input-structure bias
 SCORECAM_K     = 64     # top-k channels by activation magnitude; dropped from 128 (ρ=0.449 still FAIL)
+SCORECAM_LAYER = "layer4"   # change to "layer3" for Phase 5 re-test
 DEVICE         = "cuda" if torch.cuda.is_available() else "cpu"
 GRADCAM_LAYER  = "layer3"   # layer being tested: "layer3" or "layer4"
-METHODS        = ["gradcam"]     # confirmed final method; add "ig", "scorecam" to reproduce comparison
+METHODS        = ["gradcam", "multiscale_gradcam"]   # re-evaluation: compare single-layer vs fused; add "ig", "scorecam" for full comparison
 
 REAL_IMG  = "leftImg8bit_trainvaltest/leftImg8bit/train/aachen/aachen_000000_000019_leftImg8bit.png"
 SYNTH_IMG = "images/00001.png"
@@ -48,7 +49,6 @@ LAYER_GROUPS = [
     ("+ layer2",         lambda m: m.backbone.layer2),
     ("+ layer1  (full)", lambda m: m.backbone.layer1),
 ]
-# ----------------
 
 
 def load_model():
@@ -90,11 +90,16 @@ def get_map(method, model, img):
             mag = attrs.abs().sum(0).cpu().numpy()      # already (224, 224)
 
         elif method == "scorecam":
-            cam, _ = compute_scorecam(model, img, k=SCORECAM_K)
+            cam, _ = compute_scorecam(model, img, k=SCORECAM_K, layer_name=SCORECAM_LAYER)
             mag = F.interpolate(
                 torch.tensor(cam).unsqueeze(0).unsqueeze(0),
                 size=(224, 224), mode="bilinear", align_corners=False
             ).squeeze().numpy()
+
+        elif method == "multiscale_gradcam":
+            from xai.multiscale_gradcam import multiscale_gradcam
+            _, fused, _ = multiscale_gradcam(model, img)
+            mag = fused   # already (224, 224), normalized to [0, 1]
 
     if mag.max() > 0:
         mag = mag / mag.max()
@@ -162,9 +167,9 @@ if __name__ == "__main__":
     print(f"\n{'='*56}")
     print("  SUMMARY")
     print(f"{'='*56}")
-    print(f"  {'Method':<12}  {'Result':<6}  Note")
-    print(f"  {'-'*50}")
+    print(f"  {'Method':<22}  {'Result':<6}  Note")
+    print(f"  {'-'*56}")
     for method, passed in results.items():
         note = "eligible for DGS" if passed else "EXCLUDED — not model-dependent"
-        print(f"  {method.upper():<12}  {'PASS' if passed else 'FAIL':<6}  {note}")
+        print(f"  {method:<22}  {'PASS' if passed else 'FAIL':<6}  {note}")
     print()

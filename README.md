@@ -21,13 +21,14 @@ Three attribution methods were implemented and evaluated with the Adebayo et al.
 
 | Method | REAL ρ | SYNTH ρ | Result |
 | --- | --- | --- | --- |
-| Grad-CAM layer3 | −0.43 | −0.11 | **PASS — selected** |
+| Grad-CAM layer3 | −0.43 | −0.11 | **PASS** |
+| Multi-scale Grad-CAM (fused) | — | — | **under evaluation** |
 | Integrated Gradients + SmoothGrad | 0.19 | 0.47 | fail |
 | ScoreCAM top-128 channels | 0.11 | 0.45 | fail |
 
 IG and ScoreCAM fail on synthetic images. GTA5's regular computer-rendered textures create spatially consistent feature maps even after full model randomization, so the attribution maps reflect input structure rather than model decisions. Grad-CAM avoids this because it uses gradient flow rather than activation patterns directly.
 
-**Selected method: Grad-CAM at `model.backbone.layer3[-1]` (14×14 resolution, 256 channels).**
+**Current baseline: Grad-CAM at `model.backbone.layer3[-1]`** (14×14 feature maps, 256 channels). The supervisor recommended fusing layer2, layer3, and layer4 Grad-CAMs to improve spatial coverage. The fused version is currently being evaluated with the same sanity check and insertion/deletion tests.
 
 ---
 
@@ -103,5 +104,6 @@ step1/
 
 ## Status
 
-Steps A–E complete. Grad-CAM layer3 is confirmed as the attribution method for DGS.  
-Next: Step F — extract Grad-CAM maps over the full test set and compute the DGS.
+Steps A–E complete. Grad-CAM layer3 is the current baseline and passes all sanity checks.  
+Re-evaluation in progress: multi-scale Grad-CAM fusion (supervisor recommendation).  
+Step F (DGS extraction) starts after the re-evaluation confirms the final method.

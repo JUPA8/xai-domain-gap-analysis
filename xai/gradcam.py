@@ -1,8 +1,3 @@
-"""
-Grad-CAM smoke test — one real image vs one synthetic image.
-Selvaraju et al. (2017): https://arxiv.org/abs/1610.02391
-"""
-
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -12,19 +7,17 @@ import matplotlib.pyplot as plt
 import matplotlib.cm as cm
 import torch
 import torch.nn.functional as F
-from PIL import Image
-
 from model import create_model
 from utils.preprocessing import load_image, denormalize
 
-# ---- paths and settings ----
+# paths and settings 
 CHECKPOINT    = "best_model.pt"
 REAL_IMG      = "leftImg8bit_trainvaltest/leftImg8bit/train/aachen/aachen_000000_000019_leftImg8bit.png"
 SYNTH_IMG     = "images/00001.png"
 OUT_DIR       = Path("outputs/figures")
 DEVICE        = "cuda" if torch.cuda.is_available() else "cpu"
 GRADCAM_LAYER = "layer3"   # "layer3" (14×14, 256ch) or "layer4" (7×7, 512ch)
-# ----------------------------
+
 
 
 def load_model():
@@ -93,16 +86,17 @@ def gradcam(model, img_tensor, layer=None):
 
 
 def overlay(img_tensor, cam):
-    rgb = denormalize(img_tensor).permute(1, 2, 0).numpy()   # (H, W, 3)
+    rgb = denormalize(img_tensor).permute(1, 2, 0).numpy()
     h, w = rgb.shape[:2]
 
-    cam_up = np.array(
-        Image.fromarray(cam).resize((w, h), Image.BILINEAR)
-    )
+    cam_up = F.interpolate(
+        torch.tensor(cam).unsqueeze(0).unsqueeze(0),
+        size=(h, w), mode="bilinear", align_corners=False
+    ).squeeze().numpy()
     if cam_up.max() > 0:
         cam_up = cam_up / cam_up.max()
 
-    heatmap = cm.jet(cam_up)[..., :3]              # (H, W, 3)
+    heatmap = cm.jet(cam_up)[..., :3]
     blended = np.clip(0.5 * rgb + 0.5 * heatmap, 0, 1)
     return blended, cam_up
 

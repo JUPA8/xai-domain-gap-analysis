@@ -24,7 +24,7 @@ from utils.preprocessing import load_image
 from xai.gradcam import gradcam as compute_gradcam, resolve_layer
 from xai.scorecam import scorecam as compute_scorecam
 
-# ---- config ----
+#  config 
 CHECKPOINT  = "best_model.pt"
 OUT_DIR     = Path("outputs/figures")
 DEVICE      = "cuda" if torch.cuda.is_available() else "cpu"
@@ -34,11 +34,10 @@ BLUR_SIGMA  = 10     # blurred baseline (insertion start / deletion end)
 SCORECAM_K  = 128    # must match sanity-check config
 
 # add "ig" to include SmoothGrad — slow (~1000 forward passes per image)
-METHODS = ["gradcam", "scorecam", "random"]
+METHODS = ["multiscale_gradcam", "gradcam", "scorecam", "random"]
 
 REAL_IMGS  = sorted(Path("leftImg8bit_trainvaltest/leftImg8bit/train/aachen").glob("*.png"))[:N_IMGS]
 SYNTH_IMGS = sorted(Path("images").glob("*.png"))[:N_IMGS]
-# ----------------
 
 
 def load_model():
@@ -64,7 +63,10 @@ def class_score(model, x, is_synthetic):
 
 def get_saliency(method, model, img):
     with redirect_stdout(io.StringIO()):
-        if method == "gradcam":
+        if method == "multiscale_gradcam":
+            from xai.multiscale_gradcam import multiscale_gradcam
+            _, sal, _ = multiscale_gradcam(model, img)   # fused already (224, 224)
+        elif method == "gradcam":
             layer = resolve_layer(model, "layer3")
             cam, _ = compute_gradcam(model, img, layer=layer)
             sal = F.interpolate(
@@ -158,15 +160,19 @@ if __name__ == "__main__":
         ins_mean = np.mean(acc[method]["ins"], axis=0)
         del_auc  = np.trapezoid(del_mean, fracs)
         ins_auc  = np.trapezoid(ins_mean, fracs)
-        note = "PASS (sanity)" if method == "gradcam" else "EXCLUDED (sanity FAIL)" if method in ("ig", "scorecam") else "random baseline"
+        note = ("PASS (sanity)"        if method == "gradcam" else
+                "re-evaluation"         if method == "multiscale_gradcam" else
+                "EXCLUDED (sanity FAIL)" if method in ("ig", "scorecam") else
+                "random baseline")
         print(f"  {method.upper():<12}  {del_auc:>8.4f}  {ins_auc:>8.4f}  {note}")
         acc[method]["del_mean"] = del_mean
         acc[method]["ins_mean"] = ins_mean
 
     # Plot
-    colors = {"gradcam": "steelblue", "ig": "forestgreen",
-              "scorecam": "darkorange", "random": "gray"}
-    lstyle = {"gradcam": "-", "ig": "--", "scorecam": "-.", "random": ":"}
+    colors = {"multiscale_gradcam": "crimson", "gradcam": "steelblue",
+              "ig": "forestgreen", "scorecam": "darkorange", "random": "gray"}
+    lstyle = {"multiscale_gradcam": "-", "gradcam": "--",
+              "ig": ":", "scorecam": "-.", "random": ":"}
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
 
@@ -188,7 +194,7 @@ if __name__ == "__main__":
         ax.set_ylim(0, 1)
         ax.grid(alpha=0.3)
 
-    plt.suptitle("Insertion / Deletion — Grad-CAM layer3 vs baselines", fontsize=12)
+    plt.suptitle("Insertion / Deletion — multi-scale Grad-CAM re-evaluation", fontsize=12)
     plt.tight_layout()
     out = OUT_DIR / "insertion_deletion.png"
     plt.savefig(out, dpi=150, bbox_inches="tight")

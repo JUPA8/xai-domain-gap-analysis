@@ -18,15 +18,15 @@ import torch.nn.functional as F
 
 from model import create_model
 from utils.preprocessing import load_image, denormalize, MEAN, STD
-from xai.gradcam import gradcam as compute_gradcam
+from xai.gradcam import gradcam as compute_gradcam, resolve_layer
 
-# ---- config ----
+#  config 
 CHECKPOINT = "best_model.pt"
 REAL_IMG   = "leftImg8bit_trainvaltest/leftImg8bit/train/aachen/aachen_000000_000019_leftImg8bit.png"
 SYNTH_IMG  = "images/00001.png"
 OUT_DIR    = Path("outputs/figures")
 DEVICE     = "cuda" if torch.cuda.is_available() else "cpu"
-# ----------------
+# 
 
 
 def load_model():
@@ -43,16 +43,14 @@ def make_baseline(img_tensor):
     return black.expand_as(img_tensor).clone()
 
 
-def scorecam(model, img_tensor, k=512):
+def scorecam(model, img_tensor, k=512, layer_name="layer4"):
     """
-    ScoreCAM: for each channel in the target layer, upsample and normalize its
-    activation map, mask the input with it, run a forward pass, and use the
-    resulting class score as the channel weight. (Wang et al. 2020, eq. 6-7)
-
+    ScoreCAM: mask input with each channel activation, score masked forward pass,
+    use score as channel weight. (Wang et al. 2020, eq. 6-7)
     Gradient-free — avoids gradient saturation issues.
     """
     activations = {}
-    target = model.backbone.layer4[-1]  # same layer as Grad-CAM
+    target = getattr(model.backbone, layer_name)[-1]
 
     h = target.register_forward_hook(
         lambda m, inp, out: activations.update({"feat": out.detach()})
@@ -65,7 +63,7 @@ def scorecam(model, img_tensor, k=512):
         logit = model(x.unsqueeze(0))
     h.remove()
 
-    feat = activations["feat"].squeeze(0)   # (512, 7, 7)
+    feat = activations["feat"].squeeze(0)
     C    = feat.shape[0]
     H, W = x.shape[1], x.shape[2]
 
@@ -132,20 +130,17 @@ def cosine_sim(a, b):
     return float(np.dot(a, b) / denom) if denom > 0 else 0.0
 
 
-def run(label, img_path, model, out_path, k=512):
+def run(label, img_path, model, out_path, k=512, layer_name="layer4"):
     print(f"\n[{label}] {img_path}")
     img = load_image(img_path)
 
-    # ScoreCAM
-    scam, _   = scorecam(model, img, k=k)
+    scam, _   = scorecam(model, img, k=k, layer_name=layer_name)
     print(f"  ScoreCAM — min: {scam.min():.4f}  max: {scam.max():.4f}  mean: {scam.mean():.4f}")
 
-    # Grad-CAM on same image for cosine similarity comparison
-    gcam, _ = compute_gradcam(model, img)
-
-    # Both maps are (7, 7) before upsampling — compare at that resolution
+    # compare against Grad-CAM at the same layer so both maps are the same resolution
+    gcam, _ = compute_gradcam(model, img, layer=resolve_layer(model, layer_name))
     sim = cosine_sim(scam, gcam)
-    print(f"  cosine similarity (ScoreCAM vs Grad-CAM, 7x7): {sim:.4f}")
+    print(f"  cosine similarity (ScoreCAM vs Grad-CAM, {layer_name}): {sim:.4f}")
 
     blended, _ = make_overlay(img, scam)
     plt.figure(figsize=(5, 5))
@@ -160,13 +155,19 @@ def run(label, img_path, model, out_path, k=512):
 if __name__ == "__main__":
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    TOP_K = 128   # top-k channels by activation magnitude; change to 64 if sanity check fails
+    TOP_K = 128
 
     print("Loading model...")
     model = load_model()
     print(f"  device: {DEVICE}  |  top-k channels: {TOP_K}")
 
-    run("REAL",      REAL_IMG,  model, OUT_DIR / "scorecam_topk_real.png",      k=TOP_K)
-    run("SYNTHETIC", SYNTH_IMG, model, OUT_DIR / "scorecam_topk_synthetic.png", k=TOP_K)
+    # layer4 baseline (original)
+    run("REAL",      REAL_IMG,  model, OUT_DIR / "scorecam_topk_real.png",      k=TOP_K, layer_name="layer4")
+    run("SYNTHETIC", SYNTH_IMG, model, OUT_DIR / "scorecam_topk_synthetic.png", k=TOP_K, layer_name="layer4")
+
+    # Phase 5 re-evaluation: layer3 has 14×14 features vs 7×7 for layer4 — test if higher resolution helps
+    print("\n--- layer3 re-evaluation ---")
+    run("REAL",      REAL_IMG,  model, OUT_DIR / "scorecam_l3_real.png",        k=TOP_K, layer_name="layer3")
+    run("SYNTHETIC", SYNTH_IMG, model, OUT_DIR / "scorecam_l3_synth.png",       k=TOP_K, layer_name="layer3")
 
     print("\nDone.")

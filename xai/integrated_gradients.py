@@ -16,7 +16,7 @@ from scipy.ndimage import gaussian_filter
 from model import create_model
 from utils.preprocessing import load_image, denormalize, MEAN, STD
 
-# ---- config ----
+#  config 
 CHECKPOINT        = "best_model.pt"
 N_STEPS           = 200    # trapezoidal rule converges as O(1/n²); 200 steps is sufficient
 COMPLETENESS_TOL      = 3e-3   # black baseline at N_STEPS=200: errors ~1.5-2e-3, well within tol
@@ -159,7 +159,7 @@ if __name__ == "__main__":
     model = load_model()
     print(f"  device: {DEVICE}")
 
-    # ---- Completeness check with blurred baseline ----
+    #  Completeness check with blurred baseline 
     # Using BLUR_COMPLETENESS_TOL (1.5e-2): blurred baseline has non-zero F(base), which
     # creates more path curvature and higher integration error than black baseline.
     # Errors of ~1% of logit diff are numerically adequate for attribution quality.
@@ -186,7 +186,7 @@ if __name__ == "__main__":
 
     print("\nAll completeness checks passed.")
 
-    # ---- Save heatmaps — blurred baseline ----
+    #  Save heatmaps — blurred baseline 
     for label, path, name in [
         ("REAL",      REAL_IMG,  "ig_blur_real"),
         ("SYNTHETIC", SYNTH_IMG, "ig_blur_synthetic"),

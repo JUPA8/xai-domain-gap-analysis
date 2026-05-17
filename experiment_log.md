@@ -343,4 +343,83 @@ Grad-CAM layer3 passes all strengthening checks:
 4. Mean maps: clearly different real vs. synthetic spatial distributions
 
 **Grad-CAM layer3 confirmed as the final attribution method for DGS computation.**
-Ready for Step F — full attribution extraction.
+
+Note: before proceeding to Step F, supervisor recommended a multi-scale re-evaluation
+to improve localization quality. See re-evaluation phase below.
+
+---
+
+## Re-evaluation Phase — Multi-scale Grad-CAM
+**Date:** 2026-05-16
+
+### Motivation
+Supervisor recommendation: instead of relying on a single ResNet18 layer, fuse Grad-CAM
+from layer2, layer3, and layer4. Early layers capture fine spatial structure; deep layers
+capture semantic region activations. Averaging them should produce more complete
+attribution maps and improve insertion/deletion AUC.
+
+Architecture and preprocessing remain unchanged. No retraining.
+
+### Phase 1 — Multi-scale Grad-CAM implementation
+File: `xai/multiscale_gradcam.py`
+
+Single forward/backward pass with hooks on layer2[-1], layer3[-1], layer4[-1].
+Each layer's CAM is upsampled to 224×224, normalized to [0,1] independently.
+Fused map: (cam_layer2 + cam_layer3 + cam_layer4) / 3, renormalized.
+
+Diagnostics printed per layer:
+- feature map shape
+- gradient |mean| and max
+- CAM pre-ReLU min/max
+Output: 4-panel comparison figure (layer2 / layer3 / layer4 / fused).
+
+Results: [to fill after running xai/multiscale_gradcam.py]
+
+### Phase 2 — Sanity check re-run (Adebayo et al.)
+Methods: gradcam (layer3), multiscale_gradcam (fused)
+
+The fused map must still drop below ρ=0.3 after full model randomization.
+If fusing early layers adds input-structure bias (similar to IG failure),
+the fused version will fail and layer3-only should be kept.
+
+| Method | REAL ρ | SYNTH ρ | Result |
+| --- | --- | --- | --- |
+| Grad-CAM layer3 | −0.433 | −0.105 | PASS (previous) |
+| Multi-scale fused | | | [to fill] |
+
+### Phase 3 — Insertion / deletion re-run
+Methods: multiscale_gradcam, gradcam, scorecam, random
+Images: 5 real + 5 synthetic (same as Step E.3)
+
+| Method | Del AUC | Ins AUC | Note |
+| --- | --- | --- | --- |
+| Multi-scale fused | | | [to fill] |
+| Grad-CAM layer3 | 0.5696 | 0.6288 | previous result |
+| ScoreCAM top-128 | 0.5913 | 0.5968 | excluded (sanity) |
+| Random | 0.5652 | 0.5615 | baseline |
+
+### Phase 4 — IG re-evaluation
+Checking whether IG passes under any baseline configuration. Previous results all
+failed on synthetic images (root cause in Step E.1: GTA5 texture regularity).
+
+| Variant | Sanity REAL | Sanity SYNTH | Result |
+| --- | --- | --- | --- |
+| Black baseline | 0.2483 | 0.4726 | FAIL (previous) |
+| Blurred baseline | 0.66 | 0.71 | FAIL (previous — worse) |
+| SmoothGrad (n=20) | 0.1893 | 0.4689 | FAIL (previous) |
+
+Unless a fundamentally different baseline approach is found, IG remains excluded.
+
+### Phase 5 — ScoreCAM layer3 re-test
+Hypothesis: layer3 features (14×14, 256ch) produce spatially less uniform channel
+masks than layer4 (7×7, 512ch), which may reduce input-structure correlation.
+`scorecam.py` now accepts a `layer_name` argument — set `SCORECAM_LAYER = "layer3"`
+in `sanity_checks.py` to run the comparison.
+
+| Config | REAL ρ | SYNTH ρ | Result |
+| --- | --- | --- | --- |
+| layer4, top-128 | 0.1112 | 0.4488 | FAIL (previous) |
+| layer3, top-128 | | | [to fill] |
+
+### Phase 6 — Final method comparison
+[to fill after phases 1–5 are complete]
