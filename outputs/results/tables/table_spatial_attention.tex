@@ -1,0 +1,19 @@
+\begin{table}[ht]
+\centering
+\caption{Grad-CAM attention mass per spatial zone (layer3).
+          Real: 20 Cityscapes images; Synthetic: 20 GTA5 images.
+          Zones are horizontal bands of the $224 \times 224$ centre crop.
+          Synthetic images concentrate $\approx 49\%$ of attention in the
+          sky zone, nearly twice the real-image fraction.}
+\label{tab:spatial_att}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Spatial zone} & \textbf{Real mass (\%)} & \textbf{Synth mass (\%)} & \textbf{Diff} \\
+\midrule
+sky zone (rows 0--55)        & $29.5\%$ & $49.0\%$ & $-19.4\%$ \\
+midground (56--111)          & $22.4\%$ & $21.4\%$ & $+1.0\%$ \\
+near road (112--167)         & $19.6\%$ & $11.8\%$ & $+7.8\%$ \\
+bottom zone (168--223)       & $28.5\%$ & $17.9\%$ & $+10.6\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}

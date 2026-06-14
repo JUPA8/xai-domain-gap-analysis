@@ -1,0 +1,19 @@
+\begin{table}[ht]
+\centering
+\caption{Adebayo et al.~\cite{adebayo2018sanity} sanity check results.
+          Mean Spearman $\rho$ at full model randomisation (cascaded:
+          classifier $\to$ layer4 $\to$ layer3 $\to$ layer2 $\to$ layer1),
+          over 10 real Cityscapes + 10 synthetic GTA5 images.
+          Pass criterion: $\rho < 0.3$ after full randomisation.}
+\label{tab:sanity}
+\begin{tabular}{lcccl}
+\toprule
+\textbf{Method} & \textbf{Real $\rho$} & \textbf{Synth $\rho$} & \textbf{Result} \\
+\midrule
+Grad-CAM (layer3)        & $-0.204$ & $-0.144$ & \textbf{PASS} \\
+Multi-scale Grad-CAM     & $-0.148$ & $0.009$ & \textbf{PASS} \\
+Integrated Gradients     & $0.189$       & $0.469$         & fail \\
+ScoreCAM                 & $0.111$       & $0.449$         & fail \\
+\bottomrule
+\end{tabular}
+\end{table}

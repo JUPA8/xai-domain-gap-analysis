@@ -1,0 +1,18 @@
+\begin{table}[ht]
+\centering
+\caption{Insertion and deletion AUC for each Grad-CAM variant
+          (Petsiuk et al.~\cite{petsiuk2018rise}).
+          Higher insertion AUC and lower deletion AUC indicate better
+          attribution quality.  (*) selected as primary method.}
+\label{tab:ins_del}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Method} & \textbf{Insertion AUC} & \textbf{Deletion AUC} \\
+\midrule
+Grad-CAM layer2              & $0.5884$ & $0.5603$ \\
+Grad-CAM layer3 (*)          & $0.6288$ & $0.5696$ \\
+Grad-CAM layer4              & $0.6164$ & $0.5686$ \\
+Multi-scale (layer2+3+4)     & $0.6254$ & $0.5588$ \\
+\bottomrule
+\end{tabular}
+\end{table}

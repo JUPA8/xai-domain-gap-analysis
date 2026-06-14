@@ -2,7 +2,6 @@
 # Source of truth: config.json from the HPC training run (backbone=resnet18, preprocess_mode=crop).
 
 import torchvision.transforms.functional as TF
-import torchvision.transforms as T
 from PIL import Image
 import torch
 

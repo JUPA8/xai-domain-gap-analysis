@@ -1,0 +1,66 @@
+{
+  "n_5": {
+    "n_per_domain": 5,
+    "n_repeats": 50,
+    "spatial": {
+      "mean": 0.9494,
+      "std": 0.2611,
+      "min": 0.4789,
+      "max": 1.6945
+    },
+    "semantic": {
+      "mean": 0.6794,
+      "std": 0.4654,
+      "min": 0.0119,
+      "max": 2.1101
+    }
+  },
+  "n_10": {
+    "n_per_domain": 10,
+    "n_repeats": 50,
+    "spatial": {
+      "mean": 0.8081,
+      "std": 0.1495,
+      "min": 0.5188,
+      "max": 1.1852
+    },
+    "semantic": {
+      "mean": 0.6677,
+      "std": 0.1623,
+      "min": 0.2727,
+      "max": 1.0723
+    }
+  },
+  "n_15": {
+    "n_per_domain": 15,
+    "n_repeats": 50,
+    "spatial": {
+      "mean": 0.803,
+      "std": 0.0603,
+      "min": 0.6856,
+      "max": 0.9207
+    },
+    "semantic": {
+      "mean": 0.7109,
+      "std": 0.1299,
+      "min": 0.4731,
+      "max": 0.9767
+    }
+  },
+  "n_20": {
+    "n_per_domain": 20,
+    "n_repeats": 1,
+    "spatial": {
+      "mean": 0.7776,
+      "std": 0.0,
+      "min": 0.7776,
+      "max": 0.7776
+    },
+    "semantic": {
+      "mean": 0.6297,
+      "std": 0.0,
+      "min": 0.6297,
+      "max": 0.6297
+    }
+  }
+}

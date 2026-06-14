@@ -1,0 +1,40 @@
+{
+  "n_images": 20,
+  "labels_available": true,
+  "method": "semantic_overlap",
+  "spatial_regions": {
+    "sky_zone": {
+      "row_range": [
+        0,
+        56
+      ],
+      "mean_att": 0.09919,
+      "mean_mass_frac": 0.4898949999999999
+    },
+    "midground": {
+      "row_range": [
+        56,
+        112
+      ],
+      "mean_att": 0.058020000000000016,
+      "mean_mass_frac": 0.21352
+    },
+    "near_road": {
+      "row_range": [
+        112,
+        168
+      ],
+      "mean_att": 0.042695,
+      "mean_mass_frac": 0.11764
+    },
+    "bottom_zone": {
+      "row_range": [
+        168,
+        224
+      ],
+      "mean_att": 0.057640000000000004,
+      "mean_mass_frac": 0.17895
+    }
+  },
+  "note": "GTA5 ground-truth labels not available locally. Spatial-region proxy used instead. Labels available from: Richter et al. 2016 (Playing for Data). Run this script again after placing labels in labels/."
+}

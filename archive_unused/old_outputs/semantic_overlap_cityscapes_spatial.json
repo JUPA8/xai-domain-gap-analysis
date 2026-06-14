@@ -1,0 +1,21 @@
+{
+  "n_images": 20,
+  "regions": {
+    "sky_zone": {
+      "mean_att": 0.309335,
+      "mean_mass": 0.29543
+    },
+    "midground": {
+      "mean_att": 0.23193000000000003,
+      "mean_mass": 0.22353499999999998
+    },
+    "near_road": {
+      "mean_att": 0.21641999999999997,
+      "mean_mass": 0.195745
+    },
+    "bottom_zone": {
+      "mean_att": 0.29949,
+      "mean_mass": 0.28529
+    }
+  }
+}
