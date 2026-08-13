@@ -1,180 +1,203 @@
-# xAI Domain Gap Score — Cityscapes vs GTA5
+# Measuring the Real–Synthetic Domain Gap with Explainable AI
 
-Student Research Project 1, Summer Semester 2026  
-University of Applied Sciences Osnabrück  
-Supervisor: Paul Wachter
+Student research project, MSc Computer Science, University of Applied Sciences Osnabrück.
+Supervisor: Paul Wachter.
 
----
+**Research question.** Can explainable AI be used to compute a semantically meaningful
+domain gap score between real and synthetic image datasets?
 
-## Research question
+## Context
 
-Can explainable AI attribution maps be used to compute a semantically meaningful domain gap score between real and synthetic image datasets?
+Models trained on synthetic driving data usually perform worse on real footage. This is the
+*domain gap*. It is normally quantified with a distribution distance such as FID, or with the
+accuracy of a classifier trained to tell the two datasets apart, which Ben-David et al. (2010)
+relate to the H-divergence. Both approaches answer *how far apart* the datasets are and
+neither answers *what differs*. A high FID may come from colour grading, from texture, or from
+a rendering artefact, and the number itself cannot distinguish these.
 
-## Project idea
+This project takes the domain classifier as a starting point and applies attribution methods
+to it. If the classifier can separate the two datasets perfectly, then the image evidence it
+uses is a description of the gap. Projecting that evidence onto semantic classes turns an
+opaque scalar into a statement about which parts of a scene the two datasets differ in.
 
-A binary ResNet18 classifier is trained to distinguish Cityscapes (real) from GTA5 (synthetic) driving images. The classifier reaches 100% test accuracy, confirming the domains are clearly separable. Grad-CAM is then applied to ask: which image regions made the model confident? The attribution maps become a spatial view of the domain gap. Two prototype scores are computed:
+## Data
 
-- **Spatial DGS** — how differently are the attribution maps distributed spatially?
-- **Semantic DGS** — which semantic classes receive different amounts of model attention between domains?
+- **Cityscapes** — 5000 annotated real driving images, 2048×1024, with `gtFine` label masks.
+- **GTA5** — 2500 game-rendered frames with pixel-level labels. The GTA5 label PNGs use the
+  same label IDs as Cityscapes, which makes a direct per-class comparison possible.
 
----
+Both are cropped identically: the short side is resized to 224 with the aspect ratio kept,
+then a 224×224 crop is taken (centred at evaluation time). The classifier is trained on
+800/100/100 balanced images per domain; all attribution work uses a fixed sample of 100 real
+and 100 synthetic images, recorded in a manifest with a hash.
 
-## Current status
+## Domain classifier
 
-Phase 4 complete. Two prototype DGS scores computed on 20 images per domain.
+A ResNet18 pretrained on ImageNet with a two-layer head producing a single logit, positive
+for synthetic. It reaches 1.0000 accuracy on the test split and on a fresh hold-out of 600
+images that appears in no split. The separation is not subtle: six global colour statistics
+alone already give 97.5 % accuracy.
 
-| Score | Value | Notes |
-|---|---|---|
-| Spatial DGS\_cohen | 0.7776 | mean Cohen's d, 9 spatial metrics, multiscale Grad-CAM |
-| Spatial DGS\_snr | 0.4023 | SNR-weighted formulation |
-| Semantic SDGS\_cohen | 0.630 | mean \|Cohen's d\| on attention mass fractions, 8 stable classes |
+Perfect accuracy is convenient for attribution — the model is confident everywhere — but it
+also means the H-divergence proxy is saturated and uninformative, which is part of the
+motivation for this work.
 
-Key finding: Grad-CAM layer3 is the only tested method that passes the Adebayo et al. (2018) sanity check on GTA5 images. Integrated Gradients and ScoreCAM fail because GTA5's regular computer-rendered textures produce attribution maps that reflect input structure rather than model decisions.
+## Attribution methodology
 
-The largest semantic gap classes: terrain (d = 1.50), vegetation (d = 0.89), building (d = 0.74). Road receives more attention mass in GTA5 (+13 pp). Both scores are prototypes — see limitations below.
+Three methods were implemented and put through the cascading parameter-randomisation test of
+Adebayo et al. (2018), with the acceptance criterion (|ρ| < 0.3 after full randomisation)
+fixed in code before the results were seen.
 
----
+| method | ρ real | ρ synthetic | outcome |
+|---|---|---|---|
+| Grad-CAM (layer3) | −0.077 | −0.074 | passes with a large margin, no degenerate maps |
+| ScoreCAM (layer4) | +0.158 | +0.032 | passes, but 34/100 maps degenerate at the final stage |
+| Integrated Gradients | +0.424 | +0.434 | **fails — excluded from all downstream analysis** |
 
-## Folder structure
+Passing this test shows a map depends on what the model learned; it does not show the map is
+faithful to the decision. Faithfulness was measured with insertion/deletion curves
+(Petsiuk et al. 2018) over 100 images per domain. That comparison initially produced a
+contradictory result — both CAM methods lost to a random pixel ordering on synthetic
+deletion — which turned out to be a confound: a scattered random ordering removes pixels
+across the whole frame while a CAM removes one region. Against a spatially matched random
+baseline (a growing connected region), Grad-CAM wins on 100 % of images and ScoreCAM on 90 %.
+
+**Primary configuration: Grad-CAM at layer3.** The choice follows a rule fixed before the
+results existed (insertion/deletion is the deciding evidence) and is the only configuration
+with both sanity-check and faithfulness evidence. Its 14×14 native resolution also matters:
+layer4 is 7×7, i.e. 32 pixels per cell, which cannot resolve classes such as poles. Notably
+this configuration produces the *smallest* spatial score of the four that were computed.
+ScoreCAM is kept as a validation method and its results are reported in full.
+
+## Domain gap scores
+
+Two scores are computed from the attribution maps, both following the definitions already
+used in the project rather than new ones.
+
+**Spatial DGS.** Nine per-image statistics of the attribution map (four quadrant means, a
+centre/border ratio, row and column entropies, a Gini concentration and an edge-attention
+ratio). For each statistic, Cohen's *d* between the real and synthetic groups; the score is
+the mean of the nine effect sizes.
+
+**Semantic DGS.** For each semantic class, four quantities per image: the class pixel share,
+the share of total attribution mass on the class, the mean attribution over class pixels, and
+the *enrichment* — the class's mean attribution divided by the whole-image mean. Enrichment is
+the primary quantity because it removes both the class-area confound and the overall
+concentration difference between domains. A class is reported only if it appears in at least
+25 of the 100 images in both domains.
+
+The Cityscapes ego vehicle (the car bonnet visible in every frame) is treated explicitly:
+the spatial score is computed with and without it, and it appears as its own class in the
+semantic analysis.
+
+## Main finding
+
+The semantic decomposition works and is reproducible; the scalar is not.
+
+Real images receive more attribution per pixel on traffic lights (*d* = 2.73), vegetation
+(1.66) and poles (1.52); synthetic images receive more on road and sky. The clearest single
+result is `pole`: it occupies effectively the same fraction of the frame in both datasets
+(area effect *d* = 0.07) yet differs strongly in attention density (*d* = 1.52), so the
+difference cannot be an artefact of class size. Across classes the area and density effects
+are essentially uncorrelated (r = −0.18).
+
+The ego vehicle behaves the other way round — a large area difference (*d* = 2.30) with
+almost no density difference (*d* = 0.39) — which is evidence that the measured gap is not an
+artefact of the camera rig.
+
+Four independently trained models agree on the semantic picture: 11 of 12 class directions
+are identical and all four give the same top three classes. The scalar spatial score, by
+contrast, ranges from 0.284 to 0.770 across those same four models, and by a factor of up to
+3.7 between attribution layers. The defensible claim is therefore about the decomposition,
+not about a universal number.
+
+FID (90.9 at n = 2500) and MMD (p < 0.001) confirm the datasets differ but localise nothing,
+and the H-divergence proxy is saturated at its maximum of 1.0.
+
+## Limitations
+
+- Attribution is not causal evidence. Ablations show the classifier's evidence is redundant —
+  grayscale, high-pass and 32×32 inputs all keep 100 % accuracy — so the maps show where the
+  model looked, not what it needed.
+- The scalar spatial score depends on the training seed (CV 38 %) and on the attribution layer
+  (up to 3.7×). It must not be quoted as a dataset distance.
+- Only the Cityscapes–GTA5 pair was studied. No second synthetic dataset was evaluated.
+- The train/val/test split is image-level rather than by scene or sequence, as had been
+  planned. 44 of 100 test real images share a recording sequence with training. The effect was
+  measured and is immaterial (accuracy 1.0000 on both the affected and unaffected subsets),
+  but the design limitation stands.
+- Eight semantic classes had too little support in one domain to be interpreted.
+- Grad-CAM and ScoreCAM agree only moderately per image (Spearman ≈ 0.36), and the class
+  ranking is only partly stable across attribution configurations.
+
+## Repository structure
 
 ```
-scripts/               training pipeline (HPC)
-  config.py            dataclass config
-  dataset.py           dataset loading and splits
-  model.py             DomainDiscriminator (ResNet/ConvNeXt) and ViTDiscriminator
-  train.py             main training entry point
-  trainer.py           training loop with early stopping
-  evaluate.py          test set evaluation
-
-xai/
-  methods/
-    gradcam.py                 Grad-CAM — primary method (layer3)
-    multiscale_gradcam.py      fused Grad-CAM from layer2 + layer3 + layer4
-    integrated_gradients.py    IG (excluded after sanity check failure on GTA5)
-    scorecam.py                ScoreCAM (excluded after sanity check failure on GTA5)
-  evaluation/
-    sanity_checks.py           Adebayo et al. cascading randomization test
-    multiscale_sanity.py       sanity check over 10+10 images for multiscale
-    insertion_deletion.py      Petsiuk et al. insertion/deletion curves
-    layer_comparison.py        layer2/3/4/multiscale insertion-deletion comparison
-    layer_agreement.py         pairwise cosine/Spearman agreement, sharpness, stability
-  analysis/
-    pattern_analysis.py        9 spatial metrics on multiscale Grad-CAM, 20+20 images
-    semantic_overlap.py        Grad-CAM vs Cityscapes gtFine label masks (20 real images)
-    semantic_overlap_gta5.py   Grad-CAM vs GTA5 label masks (20 synthetic images)
-    fusion_contributions.py    per-layer energy contribution to fused map
-    dgs.py                     spatial DGS prototype (from pattern_analysis.csv)
-    dgs_final.py               final spatial DGS formulation comparison
-    semantic_dgs.py            per-class semantic DGS (real vs synthetic attention mass)
-    robustness_analysis.py     DGS stability at N = 5/10/15/20 images per domain
-  visualization/
-    gradcam_qualitative.py     qualitative grid and mean attribution maps
-    report_figures.py          academic-quality figures for the LaTeX report
-    generate_tables.py         LaTeX table fragments from CSVs/JSONs
-
-utils/
-  preprocessing.py    load_image(), normalization constants
-
-outputs/
-  figures/
-    01_gradcam_smoke_test/   first Grad-CAM overlays confirming gradient flow
-    02_method_comparison/    IG and ScoreCAM figures (excluded from DGS)
-    03_sanity_checks/        Adebayo sanity check curves
-    04_insertion_deletion/   Petsiuk insertion/deletion curves
-    05_layer_comparison/     layer comparison figures and sharpness
-    06_multiscale_gradcam/   multiscale 4-panel figures
-    07_pattern_analysis/     spatial metrics and mean Grad-CAM maps
-    08_semantic_overlap/     per-class attention overlays and spatial proxy
-    09_dgs/                  DGS figures: Cohen's d, semantic gap, robustness
-    10_report_figures/       final figures used in the LaTeX report (fig_*.png)
-  results/
-    csv/                     per-experiment data tables
-    json/                    summary statistics
-    tables/                  LaTeX table fragments
-
-archive_unused/        files from earlier pipeline stages, kept for traceability
-
-config.json            training configuration from the HPC run
-test_results.json      test set evaluation results (100% accuracy, 200 images)
-experiment_log.md      full research log, Steps A through Phase 4
+scripts/            active pipeline: training, attribution, DGS, baselines, audits, figures
+xai/v2/             attribution and scoring modules used by the final analysis
+outputs/v2/         all final numerical results, organised by experiment
+outputs/figures/    final figures, one directory per experiment (v2_*)
+docs/               project documentation (FINAL_RESULTS_INDEX.md - every claim traced
+                    to its artefact)
+doc/                the LaTeX report and its bibliography
+                    (a local archive/ directory holds the superseded first
+                    implementation; it is retained by the author, not published)
+splits.json         train/val/test split used by the classifier
+images/ labels/     GTA5 frames and label masks
+leftImg8bit_trainvaltest/ gtFine_trainvaltest/   Cityscapes images and label masks
 ```
 
----
+The two similar directory names are deliberate and distinct: **`doc/`** holds the LaTeX report
+(`main_context.tex`, `bibba.bib` and the compiled PDF), while **`docs/`** holds project
+documentation about the results rather than the report itself.
 
-## How to run
+`utils/preprocessing.py` and `scripts/historical_v1_reproduction.py` are first-implementation
+code kept on purpose: the first is the reference used by a test that proves no current module
+inherits the old crop geometry, the second reproduces the original defects and is the evidence
+behind `CLASSIFIER_AUDIT.md`.
 
-All scripts run from the project root. On macOS, the KMP prefix is needed:
+## Reproducing the main results
+
+The environment is Python 3.9 with PyTorch 2.8 and torchvision 0.23. `KMP_DUPLICATE_LIB_OK=TRUE`
+is needed on macOS because two OpenMP runtimes are linked.
 
 ```bash
-KMP_DUPLICATE_LIB_OK=TRUE /opt/anaconda3/envs/ki/bin/python xai/<subdir>/<script>.py
+KMP_DUPLICATE_LIB_OK=TRUE python scripts/train_v2.py
 ```
-
-On Linux (HPC), just:
 
 ```bash
-python xai/<subdir>/<script>.py
+KMP_DUPLICATE_LIB_OK=TRUE python scripts/extract_gradcam_v2.py
 ```
-
-Main scripts:
 
 ```bash
-# Grad-CAM smoke test (single real + single synthetic image)
-python xai/methods/gradcam.py
-
-# Sanity checks (Adebayo et al. 2018)
-python xai/evaluation/sanity_checks.py
-
-# Insertion / deletion curves (Petsiuk et al. 2018)
-python xai/evaluation/insertion_deletion.py
-
-# Full spatial pattern analysis (20+20 images)
-python xai/analysis/pattern_analysis.py
-
-# Semantic overlap — Cityscapes (requires gtFine masks)
-python xai/analysis/semantic_overlap.py
-
-# Semantic overlap — GTA5 (requires labels/ directory)
-python xai/analysis/semantic_overlap_gta5.py
-
-# Semantic DGS computation
-python xai/analysis/semantic_dgs.py
-
-# Robustness analysis (no model inference needed)
-python xai/analysis/robustness_analysis.py
+KMP_DUPLICATE_LIB_OK=TRUE python scripts/run_spatial_dgs_v2.py
 ```
 
-The training scripts are in `scripts/` and were run on the HPC cluster. The checkpoint (`best_model.pt`) is not included in this repository due to file size.
+```bash
+KMP_DUPLICATE_LIB_OK=TRUE python scripts/run_semantic_dgs_v2.py
+```
 
----
+```bash
+KMP_DUPLICATE_LIB_OK=TRUE python scripts/final_project_audit.py
+```
 
-## Key results
+The last command checks that every result artefact is present, that every figure has its
+numbers saved alongside it, and that the checkpoint and manifest hashes agree across all
+experiments. The insertion/deletion run (`run_insertion_deletion_v2.py`) takes about an hour
+on CPU; everything else is minutes.
 
-**xAI method selection:**  
-Grad-CAM at `model.backbone.layer3[-1]` is the selected method. It passes the Adebayo et al. (2018) sanity check on both real and synthetic images (mean ρ = −0.204 real, −0.145 synthetic, over 10+10 images). IG and ScoreCAM fail specifically on GTA5 images because the model's attribution maps remain correlated with the input after full model randomization — a sign that they reflect GTA5's regular computer-rendered texture structure rather than model decisions.
+## Where to look
 
-**Spatial DGS\_cohen = 0.7776** — mean Cohen's d across 9 spatial attention statistics. The largest individual effect is the Gini concentration coefficient (d = 1.42): GTA5 attribution maps are significantly more concentrated than Cityscapes maps. This suggests the model finds a consistent, spatially compact cue in GTA5 images.
-
-**Semantic SDGS\_cohen = 0.630** — mean absolute Cohen's d on Grad-CAM attention mass fractions, 8 stable classes. Terrain (d = 1.50) and vegetation (d = 0.89) show the largest differences: real images attract far more attention on these classes than GTA5 images.
-
-**Robustness:** The spatial DGS has standard deviation ≈ 0.15 at N=10 images per domain, stabilizing toward N=20. The 20-image sample is a prototype — 50–100 images per domain would give more stable estimates.
-
----
-
-## What is not in this repository
-
-| Item | Reason |
-|---|---|
-| `images/` (5.7 GB) | GTA5 RGB images — too large |
-| `leftImg8bit_trainvaltest/` (11 GB) | Cityscapes images — too large |
-| `gtFine_trainvaltest/` (808 MB) | Cityscapes segmentation masks — too large |
-| `labels/` (78 MB) | GTA5 semantic labels — too large; download from Richter et al. (2016) |
-| `best_model.pt` (131 MB) | Trained checkpoint — too large; store on HPC or use Git LFS |
-| `doc/` | LaTeX report is still a draft |
-
----
-
-## Next steps
-
-1. **Larger sample:** Re-run semantic DGS with 50–100 images per domain for stable per-class estimates. Scripts are ready; only requires more compute time.
-2. **FID/KID baseline:** Compute Fréchet Inception Distance between the two datasets and compare to DGS\_cohen. Requires GPU and larger samples (500+ images). Planned for HPC.
-3. **Cross-dataset generalization:** Run the full pipeline on Cityscapes vs SYNTHIA (Ros et al. 2016) if the SYNTHIA dataset becomes available, to check whether the DGS scores correctly rank domain pairs by adaptation difficulty.
+- `docs/FINAL_RESULTS_INDEX.md` — each scientific claim with its script, artefact and figure.
+- `XAI_CONFIGURATION_DECISION.md` — why Grad-CAM layer3 is the primary configuration.
+- `outputs/results/RESULT_PROVENANCE.md` — one row per reported number, with its source file.
+- `CLASSIFIER_AUDIT.md` — the defects found in the first implementation and how they were
+  corrected. A fuller development and audit log is kept with the author and is available on
+  request; it records process rather than results, and every result it refers to is published
+  here.
+- `AI_DOCUMENTATION.md` — documentation of generative AI use, in the format required by the
+  faculty guide.
+- The first implementation and its results were superseded by the rebuild described in
+  `CLASSIFIER_AUDIT.md`. They are retained by the author in a local archive together with a
+  manifest recording what each file was replaced by, and are available on request. Nothing in
+  that archive is used for any result reported here.

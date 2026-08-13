@@ -1,0 +1,48 @@
+{
+  "best_epoch_0based": 26,
+  "best_val_loss": 8.779452687122102e-06,
+  "metrics": {
+    "val": {
+      "accuracy": 1.0,
+      "loss": 8.807339327177033e-06,
+      "real_accuracy": 1.0,
+      "synthetic_accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "total_samples": 200,
+      "correct_predictions": 200
+    },
+    "test": {
+      "accuracy": 1.0,
+      "loss": 5.461901309899986e-06,
+      "real_accuracy": 1.0,
+      "synthetic_accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "total_samples": 200,
+      "correct_predictions": 200
+    }
+  }
+}

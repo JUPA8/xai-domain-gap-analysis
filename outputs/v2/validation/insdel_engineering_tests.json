@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "normalised": 0.0,
+    "image_space_rgb": [
+      123.7,
+      116.3,
+      103.5
+    ],
+    "black_in_normalised_space": [
+      -2.118,
+      -2.036,
+      -1.804
+    ]
+  },
+  "synthetic_direction": {
+    "perfect (patch first)": {
+      "insertion_auc": 0.9896763392857143,
+      "deletion_auc": 0.010323660714285714
+    },
+    "reversed (patch last)": {
+      "insertion_auc": 0.010323660714285704,
+      "deletion_auc": 0.9896763392857143
+    },
+    "random": {
+      "insertion_auc": 0.5186244419642857,
+      "deletion_auc": 0.48137555803571425
+    }
+  },
+  "trained_model_degenerate": {
+    "gradcam": 0,
+    "scorecam": 0
+  },
+  "saturation": {
+    "frac_prob_above_0.99": 0.8755555555555555,
+    "score_range": 11.225846290588379
+  },
+  "all_passed": true
+}

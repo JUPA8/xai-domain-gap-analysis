@@ -1,0 +1,154 @@
+{
+  "tests": [
+    {
+      "test": "length equals H*W",
+      "pass": true,
+      "detail": "50176 == 50176"
+    },
+    {
+      "test": "dtype is integer index",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "no duplicates",
+      "pass": true,
+      "detail": "50176 unique"
+    },
+    {
+      "test": "is a permutation of 0..H*W-1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "index range valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "divides into the Phase I step grid",
+      "pass": true,
+      "detail": "224 x 224 = 50176"
+    },
+    {
+      "test": "same seed gives an identical order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "different seeds give a different order",
+      "pass": true,
+      "detail": "100.0% of positions differ"
+    },
+    {
+      "test": "different seeds start in different places",
+      "pass": true,
+      "detail": "200/200 distinct start pixels"
+    },
+    {
+      "test": "start pixels are spread over the frame, not clustered",
+      "pass": true,
+      "detail": "mean start row 118, col 117 (uniform would be 111.5)"
+    },
+    {
+      "test": "removed set is 1 connected component at every checked fraction",
+      "pass": true,
+      "detail": "components at 5%:1 10%:1 25%:1 50%:1 75%:1 90%:1"
+    },
+    {
+      "test": "the Phase I random baseline is NOT contiguous (contrast)",
+      "pass": true,
+      "detail": "components at 5%:2244 10%:4030 25%:6502"
+    },
+    {
+      "test": "mean within-run correlation with raster index is 0 over 200 seeds",
+      "pass": true,
+      "detail": "mean r = -0.0533, 95% CI [-0.1362, +0.0295]"
+    },
+    {
+      "test": "the within-run correlation is not one-sided across seeds",
+      "pass": true,
+      "detail": "91 positive / 109 negative"
+    },
+    {
+      "test": "no left/right or top/bottom quadrant is systematically deleted first",
+      "pass": true,
+      "detail": "quadrant means 25273 26307 23977 24793 (uniform = 25088)"
+    },
+    {
+      "test": "MEASURED (not a gate): centre-vs-border marginal rank",
+      "pass": null,
+      "detail": "mean deletion rank, border 20px 32013 vs central 112x112 17218 (uniform 25088); centre is reached earlier - inherent to growth from a random seed in a bounded frame, documented as a limitation"
+    },
+    {
+      "test": "removed set at 25% is far more compact than scattered random",
+      "pass": true,
+      "detail": "RMS radius contiguous 46.8 px vs scattered 91.5 px"
+    },
+    {
+      "test": "deletion starts at the original image, both orderings",
+      "pass": true,
+      "detail": "14.132796 vs 14.132796"
+    },
+    {
+      "test": "deletion ends at the grey baseline, both orderings",
+      "pass": true,
+      "detail": "-2.734348 vs -2.734348"
+    },
+    {
+      "test": "insertion endpoints mirror deletion endpoints",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "curve has N_STEPS+1 points",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "test": "the two orderings do differ in between (control is doing something)",
+      "pass": true,
+      "detail": "at 50%: contiguous +2.011, scattered -2.227"
+    },
+    {
+      "test": "auc() equals an independent trapezoid over the same array",
+      "pass": true,
+      "detail": "3.115911803"
+    },
+    {
+      "test": "AUC survives a CSV round-trip (so the reported value is the stored value)",
+      "pass": true,
+      "detail": "in-memory 3.115912 vs from CSV 3.115912"
+    },
+    {
+      "test": "recomputed Phase I random deletion AUC matches the stored value",
+      "pass": true,
+      "detail": "|diff| = 1.45e-07 on 00023.png"
+    },
+    {
+      "test": "recomputed Phase I random insertion AUC matches the stored value",
+      "pass": true,
+      "detail": "|diff| = 1.46e-07"
+    },
+    {
+      "test": "checkpoint hash still matches Phase I",
+      "pass": true,
+      "detail": "6d2e77d356af4795"
+    },
+    {
+      "test": "all 100 Phase I synthetic images present",
+      "pass": true,
+      "detail": "100 rows"
+    }
+  ],
+  "n_pass": 27,
+  "n_total": 27,
+  "all_pass": true,
+  "discarded_criterion": {
+    "criterion": "within-run |corr(deletion rank, raster index)| < 0.10, mean over 20 seeds",
+    "result": "FAILED at mean r = +0.215",
+    "why_discarded": "not estimable at 20 seeds (per-run sd 0.60 => SE 0.13 > the 0.10 threshold) and unsatisfiable by any contiguous ordering (ideal diamond growth from a corner gives r = +0.703). Replaced by an across-seed criterion, which is what 'no systematic bias' means.",
+    "note": "recorded so the failed criterion is visible, not hidden"
+  },
+  "ordering_ms": 48.4
+}

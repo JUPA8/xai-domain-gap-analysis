@@ -1,0 +1,61 @@
+{
+  "declared_before_running": {
+    "representation": "feature space, 512-d penultimate features of a frozen ImageNet-pretrained ResNet18",
+    "why_not_domain_classifier": "trained to separate exactly these sets - circular",
+    "why_not_inception": "InceptionV3 weights unavailable offline; 2048-d from n=100 would be worse conditioned. The Frechet value is therefore FD (ResNet18-ImageNet) and is NOT comparable to published FID",
+    "preprocessing": "identical to the frozen protocol (resize short side 224, centre crop 224, ImageNet normalisation)",
+    "headline_baseline": "MMD with a permutation test - it needs no covariance estimate and is sound at n=100",
+    "fd_caveat": "with n=100 and d=512 the covariances have rank <= 99, so FD at the fixed sample size is unreliable; PCA-64 version reported alongside",
+    "n_permutations": 5000,
+    "permutation_seed": 20260816,
+    "pca_dim": 64
+  },
+  "fixed_manifest_100": {
+    "n_real": 100,
+    "n_synth": 100,
+    "feature_dim": 512,
+    "FD_resnet18_full512": 174.7044531337658,
+    "FD_resnet18_pca64": 128.35915404727865,
+    "covariance_rank_deficient": true,
+    "mmd_gamma_median_heuristic": 0.0034123872248346234,
+    "MMD2_biased": 0.16468429078359237,
+    "MMD2_unbiased": 0.15284818405804268,
+    "MMD2_permutation_p": 0.0,
+    "MMD2_null_mean": 4.458350048094737e-05,
+    "MMD2_null_q95": 0.003464815151052048,
+    "permutation_test_run": true,
+    "runtime_s": 131.5
+  },
+  "large_sample": {
+    "n_real": 1000,
+    "n_synth": 1000,
+    "feature_dim": 512,
+    "FD_resnet18_full512": 103.5856461037205,
+    "FD_resnet18_pca64": 85.435847910256,
+    "covariance_rank_deficient": false,
+    "mmd_gamma_median_heuristic": 0.0034791144799173317,
+    "MMD2_biased": 0.15951951399352327,
+    "MMD2_unbiased": 0.15834712850750865,
+    "MMD2_permutation_p": NaN,
+    "MMD2_null_mean": NaN,
+    "MMD2_null_q95": NaN,
+    "permutation_test_run": false,
+    "runtime_s": 163.3
+  },
+  "h_divergence_proxy": {
+    "definition": "Ben-David et al. (2010): a domain discriminator's accuracy bounds the H-divergence. 2*(acc - 0.5) is the standard proxy.",
+    "test_accuracy": 1.0,
+    "holdout_accuracy": 1.0,
+    "proxy_2acc_minus_1": 1.0,
+    "n_holdout": 600,
+    "note": "at accuracy 1.0000 the proxy saturates at its maximum of 1.0 and cannot resolve the size of the gap any further - which is precisely the motivation for an attribution-based score"
+  },
+  "provenance": {
+    "manifest_sha256_16": "4d4da5a71c4c0083",
+    "environment": {
+      "python": "3.9.22",
+      "torch": "2.8.0",
+      "numpy": "2.0.2"
+    }
+  }
+}

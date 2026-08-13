@@ -1,5 +1,0 @@
-method,resolution,sanity_rho_real,sanity_rho_synth,del_auc,ins_auc,decision
-layer2,28x28,n/a,n/a,0.5603,0.5884,not selected — sanity check pending; feature maps coarser than layer3 in semantic content
-layer3,14x14,-0.43,-0.11,0.5696,0.6288,SELECTED — best resolution/sanity trade-off (Selvaraju 2017 recommends last conv before pooling)
-layer4,7x7,~-0.05,~-0.05,0.5686,0.6164,not selected — lowest resolution (7x7); sanity passes but blurs spatial detail
-multiscale,fused 224x224,n/a,n/a,0.5588,0.6254,candidate — sanity not yet re-run; fused map may improve coverage (see experiment_log)

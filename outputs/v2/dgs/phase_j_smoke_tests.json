@@ -1,0 +1,172 @@
+{
+  "gates": [
+    {
+      "check": "uniform map: all four quadrant means equal",
+      "pass": true,
+      "detail": "0.5000"
+    },
+    {
+      "check": "uniform map: centre/border ratio is 1",
+      "pass": true,
+      "detail": "0.99999998"
+    },
+    {
+      "check": "uniform map: Gini is 0",
+      "pass": true,
+      "detail": "0.00e+00"
+    },
+    {
+      "check": "uniform map: entropies are log2(224) = maximum",
+      "pass": true,
+      "detail": "7.807355 vs 7.807355"
+    },
+    {
+      "check": "uniform map: edge score is 1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "single-pixel map: Gini near 1",
+      "pass": true,
+      "detail": "0.999980"
+    },
+    {
+      "check": "single-pixel map: entropy is 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "single-pixel map: mass lands in the top-left quadrant only",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "centred block: centre/border ratio is large",
+      "pass": true,
+      "detail": "100000000.0"
+    },
+    {
+      "check": "border block: centre/border ratio is ~0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "keep=None is identical to keep=all-True",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "masking the bottom lowers the bottom quadrant means",
+      "pass": true,
+      "detail": "bl 0.7511 -> 0.6390"
+    },
+    {
+      "check": "masking the bottom leaves the TOP quadrant means untouched",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "a mask that removes nothing changes nothing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "real ego mask touches only the lower frame",
+      "pass": true,
+      "detail": "rows 185-222"
+    },
+    {
+      "check": "ego mask is boolean and 224x224",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "200 image ids, no duplicates",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "gradcam layer3: no missing image, all (224,224), all finite, none degenerate",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "gradcam layer4: no missing image, all (224,224), all finite, none degenerate",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "scorecam layer3: no missing image, all (224,224), all finite, none degenerate",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "scorecam layer4: no missing image, all (224,224), all finite, none degenerate",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "recomputing the same image gives bit-identical metrics",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "edge mask is deterministic",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "edge mask is non-trivial",
+      "pass": true,
+      "detail": "0.055 of pixels"
+    },
+    {
+      "check": "the two conditions differ (the mask does something)",
+      "pass": true,
+      "detail": "7/9 metrics change"
+    },
+    {
+      "check": "upper-half quadrant metrics are unchanged by a bottom-only mask",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no NaN or Inf in either condition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "DGS_cohen equals the mean of independently recomputed Cohen's d",
+      "pass": true,
+      "detail": "0.3980336822"
+    },
+    {
+      "check": "DGS_raw equals the mean of the per-metric gaps",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "all four DGS spellings are finite",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "the two DGS_snr spellings genuinely differ (project defect is real)",
+      "pass": true,
+      "detail": "ratio 0.2065 vs weighted 0.0554"
+    },
+    {
+      "check": "pooled std matches dgs_final.py's spelling at n_r = n_s",
+      "pass": true,
+      "detail": "0.9131043438"
+    },
+    {
+      "check": "metrics survive a CSV round-trip exactly",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "n_pass": 33,
+  "n_total": 33,
+  "all_pass": true
+}

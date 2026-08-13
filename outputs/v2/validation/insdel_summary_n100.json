@@ -1,0 +1,98 @@
+{
+  "protocol": {
+    "target": "+logit for synthetic, -logit for real (true label)",
+    "primary_metric": "probability of the true class, sigmoid(target)",
+    "secondary_metric": "raw sign-corrected class score (pre-declared)",
+    "baseline": "zeros in normalised space = ImageNet mean colour RGB (123.7, 116.3, 103.5)",
+    "ranking": "most important first; ties broken by seeded permutation then stable sort",
+    "steps": 224,
+    "pixels_per_step": 224,
+    "auc": "numpy.trapezoid over the stored curve",
+    "direction": "insertion AUC higher is better; deletion AUC lower is better; reported separately, no combined score"
+  },
+  "config_fingerprint": "fd339d56ba69cb31",
+  "device": "cpu",
+  "numerical_policy": {
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "cudnn_allow_tf32": null,
+    "matmul_allow_tf32": null
+  },
+  "checkpoint": "outputs/v2/best_model_v2.pt",
+  "checkpoint_sha": "6d2e77d356af4795",
+  "manifest_seed": 42,
+  "n_per_domain": 100,
+  "n_images": 200,
+  "trained_model_degenerate_maps": {
+    "gradcam": 0,
+    "scorecam": 0
+  },
+  "runtime_min": 67.86,
+  "n_completed_images": 200,
+  "environment": {
+    "python": "3.9.22",
+    "torch": "2.8.0"
+  },
+  "aggregate": {
+    "gradcam": {
+      "real": {
+        "n": 100,
+        "ins_auc_score_mean": 9.36295782,
+        "ins_auc_score_sd": 1.0063004931951567,
+        "del_auc_score_mean": 6.578136079999999,
+        "del_auc_score_sd": 1.2176860324874983,
+        "ins_auc_prob_mean": 0.99128224,
+        "del_auc_prob_mean": 0.9904655799999997
+      },
+      "synthetic": {
+        "n": 100,
+        "ins_auc_score_mean": 6.97669224,
+        "ins_auc_score_sd": 2.089217874864306,
+        "del_auc_score_mean": 2.2523199299999996,
+        "del_auc_score_sd": 1.7585581767555094,
+        "ins_auc_prob_mean": 0.88683375,
+        "del_auc_prob_mean": 0.58399516
+      }
+    },
+    "scorecam": {
+      "real": {
+        "n": 100,
+        "ins_auc_score_mean": 7.70039886,
+        "ins_auc_score_sd": 1.1624819211489448,
+        "del_auc_score_mean": 6.97046195,
+        "del_auc_score_sd": 1.1233277750096853,
+        "ins_auc_prob_mean": 0.9783477799999997,
+        "del_auc_prob_mean": 0.9864926000000002
+      },
+      "synthetic": {
+        "n": 100,
+        "ins_auc_score_mean": 10.00349467,
+        "ins_auc_score_sd": 1.4011632347314327,
+        "del_auc_score_mean": 3.8846855300000005,
+        "del_auc_score_sd": 1.3152105039163995,
+        "ins_auc_prob_mean": 0.9431590499999999,
+        "del_auc_prob_mean": 0.762857
+      }
+    },
+    "random": {
+      "real": {
+        "n": 100,
+        "ins_auc_score_mean": 8.01077512,
+        "ins_auc_score_sd": 0.920423862943527,
+        "del_auc_score_mean": 8.02284174,
+        "del_auc_score_sd": 0.8997890918236678,
+        "ins_auc_prob_mean": 0.9976989099999999,
+        "del_auc_prob_mean": 0.99771937
+      },
+      "synthetic": {
+        "n": 100,
+        "ins_auc_score_mean": -1.2553660099999997,
+        "ins_auc_score_sd": 1.3777454320033402,
+        "del_auc_score_mean": -1.2127718399999998,
+        "del_auc_score_sd": 1.3472770571444812,
+        "ins_auc_prob_mean": 0.34599185,
+        "del_auc_prob_mean": 0.35305082
+      }
+    }
+  }
+}

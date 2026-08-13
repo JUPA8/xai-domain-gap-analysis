@@ -1,0 +1,75 @@
+{
+  "within_domain_correlation": {
+    "luminance": {
+      "overall": 0.8084246920175964,
+      "within_real": 0.1383904553151944,
+      "within_synth": -0.1072855825267808
+    },
+    "sat_white_frac": {
+      "overall": -0.28795335738235855,
+      "within_real": -0.06422225770680294,
+      "within_synth": 0.03854976578649271
+    },
+    "contrast_std": {
+      "overall": 0.5779027597456232,
+      "within_real": 0.08041455121821137,
+      "within_synth": -0.01644949192701741
+    },
+    "r_mean": {
+      "overall": 0.8270451459013878,
+      "within_real": 0.12826582318593052,
+      "within_synth": -0.08389306712999993
+    },
+    "g_mean": {
+      "overall": 0.77202623401191,
+      "within_real": 0.1327852339390412,
+      "within_synth": -0.10973917447687798
+    },
+    "b_mean": {
+      "overall": 0.8066098056525128,
+      "within_real": 0.1491508436830708,
+      "within_synth": -0.12305472167525605
+    }
+  },
+  "colour_only_logreg": {
+    "train_acc": 0.99125,
+    "test_acc": 0.975
+  },
+  "ablations": {
+    "original": {
+      "accuracy": 1.0,
+      "mean_abs_logit": 13.392199516296387,
+      "removes": "nothing"
+    },
+    "grayscale": {
+      "accuracy": 1.0,
+      "mean_abs_logit": 9.625226974487305,
+      "removes": "all colour"
+    },
+    "channel_standardised": {
+      "accuracy": 1.0,
+      "mean_abs_logit": 10.072110176086426,
+      "removes": "global colour statistics"
+    },
+    "heavy_blur": {
+      "accuracy": 0.995,
+      "mean_abs_logit": 6.093677997589111,
+      "removes": "texture (sigma 8, kernel 21)"
+    },
+    "very_heavy_blur": {
+      "accuracy": 0.59,
+      "mean_abs_logit": 2.9515624046325684,
+      "removes": "texture (sigma 16, untruncated)"
+    },
+    "downsample_32": {
+      "accuracy": 1.0,
+      "mean_abs_logit": 9.007730484008789,
+      "removes": "everything above 32x32"
+    },
+    "high_pass": {
+      "accuracy": 1.0,
+      "mean_abs_logit": 9.888519287109375,
+      "removes": "colour + coarse layout, keeps texture"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "ego_area_share_mean": 0.0681931600765306,
+  "ego_top_row_median": 185,
+  "ego_attention_ratio_layer2": 1.452804678919086,
+  "ego_attention_ratio_layer3": 1.9449185794927129,
+  "ego_attention_ratio_layer4": 1.2987134396360023,
+  "ego_attention_ratio_fused": 1.4626336448644468,
+  "occlusion": {
+    "none (reference)": {
+      "accuracy": 1.0,
+      "real_acc": 1.0,
+      "synth_acc": 1.0,
+      "mean_abs_logit": 13.39219856262207
+    },
+    "bottom 28 rows removed (12%)": {
+      "accuracy": 1.0,
+      "real_acc": 1.0,
+      "synth_acc": 1.0,
+      "mean_abs_logit": 10.430558204650879
+    },
+    "bottom 56 rows removed (25%)": {
+      "accuracy": 1.0,
+      "real_acc": 1.0,
+      "synth_acc": 1.0,
+      "mean_abs_logit": 9.38085651397705
+    },
+    "bottom 84 rows removed (38%)": {
+      "accuracy": 0.995,
+      "real_acc": 1.0,
+      "synth_acc": 0.99,
+      "mean_abs_logit": 7.996828556060791
+    },
+    "bottom 112 rows removed (50%)": {
+      "accuracy": 0.94,
+      "real_acc": 1.0,
+      "synth_acc": 0.88,
+      "mean_abs_logit": 6.257382869720459
+    },
+    "top 28 rows removed (control)": {
+      "accuracy": 1.0,
+      "real_acc": 1.0,
+      "synth_acc": 1.0,
+      "mean_abs_logit": 12.942397117614746
+    },
+    "top 56 rows removed (control)": {
+      "accuracy": 1.0,
+      "real_acc": 1.0,
+      "synth_acc": 1.0,
+      "mean_abs_logit": 12.117742538452148
+    }
+  }
+}

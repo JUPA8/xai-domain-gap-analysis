@@ -1,0 +1,42 @@
+{
+  "gradcam|layer3": {
+    "mean_abs_r": 0.46767003801902834,
+    "n_pairs_above_0.7": 8,
+    "mean_abs_r_quadrant_gini_block": 0.6810825284284873
+  },
+  "gradcam|layer4": {
+    "mean_abs_r": 0.4530632279064183,
+    "n_pairs_above_0.7": 6,
+    "mean_abs_r_quadrant_gini_block": 0.698552797392096
+  },
+  "scorecam|layer3": {
+    "mean_abs_r": 0.3505225613907396,
+    "n_pairs_above_0.7": 3,
+    "mean_abs_r_quadrant_gini_block": 0.43805450601216167
+  },
+  "scorecam|layer4": {
+    "mean_abs_r": 0.4020362147988594,
+    "n_pairs_above_0.7": 6,
+    "mean_abs_r_quadrant_gini_block": 0.5164819575969969
+  },
+  "level|gradcam|layer3": {
+    "real": 0.260986328125,
+    "synth": 0.20849609375,
+    "diff": 0.052490234375
+  },
+  "level|gradcam|layer4": {
+    "real": 0.59814453125,
+    "synth": 0.39208984375,
+    "diff": 0.2060546875
+  },
+  "level|scorecam|layer3": {
+    "real": 0.455322265625,
+    "synth": 0.474609375,
+    "diff": -0.019287109375
+  },
+  "level|scorecam|layer4": {
+    "real": 0.57177734375,
+    "synth": 0.383544921875,
+    "diff": 0.188232421875
+  }
+}

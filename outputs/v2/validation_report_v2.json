@@ -1,0 +1,161 @@
+{
+  "checkpoint": "outputs/v2/best_model_v2.pt",
+  "best_epoch_1based": 29,
+  "checkpoint_val_loss": 8.994810305011924e-06,
+  "checkpoint_val_acc": 1.0,
+  "lr": {
+    "steps": 1500,
+    "first": 0.0001,
+    "last": 1.2711661792704665e-06,
+    "min": 1.2711661792704665e-06,
+    "configured": 0.0001
+  },
+  "train_val_gap_at_best": 0.0,
+  "splits": {
+    "train": {
+      "n": 1600,
+      "accuracy": 1.0,
+      "loss": 5.569888344325591e-06,
+      "real_accuracy": 1.0,
+      "synthetic_accuracy": 1.0,
+      "f1_score": 1.0,
+      "confusion_matrix": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          800
+        ]
+      ],
+      "mean_abs_logit": 13.370118141174316,
+      "mean_prob_real": 5.86554460824118e-06,
+      "mean_prob_synth": 0.9999947547912598,
+      "min_logit": -17.538131713867188,
+      "max_logit": 18.462692260742188
+    },
+    "val": {
+      "n": 200,
+      "accuracy": 1.0,
+      "loss": 9.023982784128748e-06,
+      "real_accuracy": 1.0,
+      "synthetic_accuracy": 1.0,
+      "f1_score": 1.0,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "mean_abs_logit": 13.314763069152832,
+      "mean_prob_real": 1.0660924090188928e-05,
+      "mean_prob_synth": 0.9999926686286926,
+      "min_logit": -16.083044052124023,
+      "max_logit": 18.129697799682617
+    },
+    "test": {
+      "n": 200,
+      "accuracy": 1.0,
+      "loss": 5.701530426449608e-06,
+      "real_accuracy": 1.0,
+      "synthetic_accuracy": 1.0,
+      "f1_score": 1.0,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "mean_abs_logit": 13.39219856262207,
+      "mean_prob_real": 3.2738428217271576e-06,
+      "mean_prob_synth": 0.9999918341636658,
+      "min_logit": -16.212825775146484,
+      "max_logit": 17.31193733215332
+    }
+  },
+  "confidence": {
+    "mean_predicted_class_prob": 0.9999942779541016,
+    "frac_above_0.9": 1.0
+  },
+  "holdout": {
+    "n": 600,
+    "accuracy": 1.0,
+    "loss": 2.9784738217131235e-05,
+    "real_accuracy": 1.0,
+    "synthetic_accuracy": 1.0,
+    "f1_score": 1.0,
+    "confusion_matrix": [
+      [
+        300,
+        0
+      ],
+      [
+        0,
+        300
+      ]
+    ],
+    "mean_abs_logit": 13.216939926147461,
+    "mean_prob_real": 1.0317090527678374e-05,
+    "mean_prob_synth": 0.9999509453773499,
+    "min_logit": -17.31740951538086,
+    "max_logit": 17.43068504333496
+  },
+  "shortcut_probes": {
+    "luminance": {
+      "auc": 0.9439,
+      "corr_with_logit": 0.8084246920175964
+    },
+    "sat_white_frac": {
+      "auc": 0.2089,
+      "corr_with_logit": -0.2879533573823587
+    },
+    "contrast_std": {
+      "auc": 0.837,
+      "corr_with_logit": 0.5779027597456232
+    },
+    "r_mean": {
+      "auc": 0.95,
+      "corr_with_logit": 0.8270451459013878
+    },
+    "g_mean": {
+      "auc": 0.9246,
+      "corr_with_logit": 0.77202623401191
+    },
+    "b_mean": {
+      "auc": 0.9585,
+      "corr_with_logit": 0.8066098056525128
+    }
+  },
+  "worst_cities": {
+    "dusseldorf": [
+      5,
+      5
+    ],
+    "bochum": [
+      4,
+      4
+    ],
+    "berlin": [
+      10,
+      10
+    ],
+    "weimar": [
+      2,
+      2
+    ],
+    "jena": [
+      2,
+      2
+    ]
+  },
+  "test_errors": []
+}

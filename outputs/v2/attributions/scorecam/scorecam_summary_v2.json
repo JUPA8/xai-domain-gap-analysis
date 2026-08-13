@@ -1,0 +1,63 @@
+{
+  "version": "v2",
+  "role": "trusted ScoreCAM attribution dataset from the TRAINED model; the Phase H randomised-model ScoreCAM outputs are sanity-check artefacts and are not used here",
+  "checkpoint": "outputs/v2/best_model_v2.pt",
+  "checkpoint_sha256_16": "6d2e77d356af4795",
+  "checkpoint_epoch": 29,
+  "preprocessing": "scripts/preprocess_v2.py (resize short side 224, centre crop 224)",
+  "manifest": "outputs/v2/attributions/sample_manifest_v2.json",
+  "manifest_sha256_16": "4d4da5a71c4c0083",
+  "manifest_seed": 42,
+  "scorecam_definition": {
+    "reference": "Wang et al. 2020",
+    "channel_mask": "activation channel upsampled bilinearly to 224, min-max normalised to [0,1]",
+    "channel_weight": "ReLU( score(x * mask) - score(baseline) )",
+    "baseline": "zero tensor in normalised space = ImageNet mean colour, the same reference input used by insertion/deletion and by IG",
+    "cam": "ReLU( sum_k w_k * mask_k ), divided by its maximum",
+    "target_score": "+logit for synthetic, -logit for real (TRUE label, not prediction) - identical to the Grad-CAM dataset",
+    "native_resolution": "224x224 - ScoreCAM sums already-upsampled masks, so there is no lower-resolution raw CAM to store",
+    "layers": [
+      "layer2",
+      "layer3",
+      "layer4"
+    ],
+    "k": 128,
+    "channels_per_layer": {
+      "layer2": {
+        "total": 128,
+        "k_used": 128,
+        "fraction": 1.0
+      },
+      "layer3": {
+        "total": 256,
+        "k_used": 128,
+        "fraction": 0.5
+      },
+      "layer4": {
+        "total": 512,
+        "k_used": 128,
+        "fraction": 0.25
+      }
+    },
+    "top_k_rule": "channels ranked by max activation; k=128 is the exact method at layer2 (128 channels) and an approximation at layer3 (50%) and layer4 (25%)",
+    "fusion": "equal-weight mean of the three normalised maps, renormalised - the same rule as the Grad-CAM dataset"
+  },
+  "n_images": 200,
+  "n_real": 100,
+  "n_synthetic": 100,
+  "prediction_mismatches": [],
+  "degenerate_maps": [],
+  "device": "cpu",
+  "runtime_seconds": 1164.9,
+  "environment": {
+    "python": "3.9.22",
+    "torch": "2.8.0",
+    "numpy": "2.0.2",
+    "platform": "macOS-15.5-arm64-arm-64bit"
+  },
+  "outputs": {
+    "maps_224": "scorecam_224_v2.npz",
+    "channel_weights": "scorecam_weights_v2.npz",
+    "metadata": "scorecam_meta_v2.csv"
+  }
+}

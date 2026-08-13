@@ -1,0 +1,143 @@
+{
+  "checks": [
+    {
+      "check": "200 images",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "check": "100 real + 100 synthetic",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "all image_ids distinct",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "one 224 map per image per layer, plus fused",
+      "pass": true,
+      "detail": "800 arrays"
+    },
+    {
+      "check": "weights and channel indices stored for every image/layer",
+      "pass": true,
+      "detail": "1200 arrays"
+    },
+    {
+      "check": "checkpoint sha matches the V2 model",
+      "pass": true,
+      "detail": "6d2e77d356af4795"
+    },
+    {
+      "check": "same checkpoint as the Grad-CAM dataset",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "same manifest as the Grad-CAM dataset",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest hash recorded",
+      "pass": true,
+      "detail": "4d4da5a71c4c0083"
+    },
+    {
+      "check": "same preprocessing string as the Grad-CAM dataset",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "same target convention as the Grad-CAM dataset (true label)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "trained model, not a Phase H randomised model",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "V2 environment",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "identical image set, in the same order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "identical logits per image (same model, same input)",
+      "pass": true,
+      "detail": "max diff 0.00e+00"
+    },
+    {
+      "check": "all predictions correct",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no prediction mismatches recorded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "extractor recorded zero degenerate maps",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "check": "every map has real spatial variation and a positive maximum",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "maps lie in [0, 1]",
+      "pass": true,
+      "detail": "[0.0112, 1.0000]"
+    },
+    {
+      "check": "every map reaches its maximum of 1 (per-map normalisation)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "layer2 uses every channel (exact method there)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "k and channel counts recorded for all three layers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ScoreCAM layer used in Phase I (layer4) is present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Grad-CAM layer used in Phase I (layer3) is present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "MEASURED: cross-method rank agreement at layer3",
+      "pass": null,
+      "detail": "mean rho +0.3552, median +0.3686"
+    }
+  ],
+  "n_pass": 25,
+  "n_total": 25,
+  "all_pass": true,
+  "cross_method_layer3_spearman": {
+    "mean": 0.355176026559907,
+    "median": 0.36863758626612086,
+    "min": -0.36079882454767803,
+    "max": 0.7317476863274694
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "pinned_hashes": {
+    "frozen_checkpoint": {
+      "path": "outputs/v2/best_model_v2.pt",
+      "sha256_16": "6d2e77d356af4795"
+    },
+    "manifest": {
+      "path": "outputs/v2/attributions/sample_manifest_v2.json",
+      "sha256_16": "4d4da5a71c4c0083"
+    },
+    "splits": {
+      "path": "splits.json",
+      "sha256_16": "817ae61838fcaa94"
+    },
+    "run_config": {
+      "path": "outputs/v2/run_config.json",
+      "sha256_16": "2b9cb4f5d1cb2158"
+    },
+    "seed101_checkpoint": {
+      "path": "outputs/v2/seeds/seed101/best_model_v2.pt",
+      "sha256_16": "87a04d25187b8c82"
+    },
+    "seed202_checkpoint": {
+      "path": "outputs/v2/seeds/seed202/best_model_v2.pt",
+      "sha256_16": "0fcd9d295cbc1a9e"
+    },
+    "seed303_checkpoint": {
+      "path": "outputs/v2/seeds/seed303/best_model_v2.pt",
+      "sha256_16": "ff454b9b76a0b33c"
+    }
+  },
+  "canonical": {
+    "classifier": {
+      "present": [
+        "outputs/v2/test_results_v2.json",
+        "outputs/v2/validation_report_v2.json",
+        "outputs/v2/training_history_v2.json",
+        "outputs/v2/lr_schedule_realised.json",
+        "outputs/v2/per_sample_test.csv",
+        "outputs/v2/per_sample_holdout.csv",
+        "outputs/v2/shortcut_probe_v2.json",
+        "outputs/v2/sequence_leakage_check.json"
+      ],
+      "missing": []
+    },
+    "attributions": {
+      "present": [
+        "outputs/v2/attributions/gradcam/cams_224_v2.npz",
+        "outputs/v2/attributions/gradcam/gradcam_summary_v2.json",
+        "outputs/v2/attributions/scorecam/scorecam_224_v2.npz",
+        "outputs/v2/attributions/scorecam/scorecam_summary_v2.json",
+        "outputs/v2/attributions/scorecam/scorecam_qa_v2.json"
+      ],
+      "missing": []
+    },
+    "sanity": {
+      "present": [
+        "outputs/v2/validation/sanity_v2_gradcam.json",
+        "outputs/v2/validation/sanity_v2_scorecam.json",
+        "outputs/v2/validation/sanity_v2_ig.json"
+      ],
+      "missing": []
+    },
+    "faithfulness": {
+      "present": [
+        "outputs/v2/validation/insdel_auc_n100.csv",
+        "outputs/v2/validation/insdel_curves_n100.csv",
+        "outputs/v2/validation/insdel_summary_n100.json",
+        "outputs/v2/validation/insdel_audit_n100.json",
+        "outputs/v2/validation/control_contiguous/contiguous_random_control_n50_auc.csv",
+        "outputs/v2/validation/control_contiguous/contiguous_control_audit_n50.json"
+      ],
+      "missing": []
+    },
+    "spatial_dgs": {
+      "present": [
+        "outputs/v2/dgs/phase_j_per_image.csv",
+        "outputs/v2/dgs/phase_j_dgs.json",
+        "outputs/v2/dgs/phase_j_audit.json",
+        "outputs/v2/dgs/phase_j_metric_independence.json"
+      ],
+      "missing": []
+    },
+    "semantic_dgs": {
+      "present": [
+        "outputs/v2/semantic/semantic_per_image.csv",
+        "outputs/v2/semantic/semantic_dgs_v2.json",
+        "outputs/v2/semantic/semantic_dgs_audit.json"
+      ],
+      "missing": []
+    },
+    "baselines": {
+      "present": [
+        "outputs/v2/baseline/baseline_metrics_v2.json",
+        "outputs/v2/baseline/fid_v2.json",
+        "outputs/v2/baseline/baseline_vs_dgs_comparison.json"
+      ],
+      "missing": []
+    },
+    "seeds": {
+      "present": [
+        "outputs/v2/seeds/seed_robustness_v2.json"
+      ],
+      "missing": []
+    },
+    "ego_probe": {
+      "present": [
+        "outputs/v2/egovehicle_probe_v2.json"
+      ],
+      "missing": []
+    }
+  },
+  "figures": {
+    "outputs/figures/v2_classifier/classifier_v2_validation.png": {
+      "exists": true,
+      "data_source": null,
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_validation/fig_insdel_curves.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_validation/fig_insdel_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_validation/fig_insdel_paired.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_validation/fig_insdel_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_control_contiguous/fig_contiguous_control.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_control_contiguous/fig_contiguous_control_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_control_contiguous/fig_contiguous_examples.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_control_contiguous/fig_contiguous_control_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_scorecam/fig_scorecam_qa.png": {
+      "exists": true,
+      "data_source": "outputs/v2/attributions/scorecam/scorecam_qa_v2.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_scorecam/fig_scorecam_aggregate.png": {
+      "exists": true,
+      "data_source": "outputs/v2/attributions/scorecam/scorecam_qa_v2.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_dgs/fig_phase_j_dgs.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_dgs/fig_phase_j_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_dgs/fig_phase_j_maps.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_dgs/fig_phase_j_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_semantic/fig_semantic_dgs.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_semantic/fig_semantic_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_semantic/fig_semantic_examples.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_semantic/fig_semantic_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_seeds/fig_seed_robustness.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_seeds/fig_seed_data.json",
+      "data_source_exists": true
+    },
+    "outputs/figures/v2_baseline/fig_baseline_vs_dgs.png": {
+      "exists": true,
+      "data_source": "outputs/figures/v2_baseline/fig_baseline_data.json",
+      "data_source_exists": true
+    }
+  },
+  "obsolete": [
+    {
+      "path": "archive/legacy_v1",
+      "entries": 236,
+      "status": "V1 / superseded"
+    },
+    {
+      "path": "archive/invalid",
+      "entries": 5,
+      "status": "V1 / superseded"
+    },
+    {
+      "path": "archive/development",
+      "entries": 15,
+      "status": "V1 / superseded"
+    },
+    {
+      "path": "archive/invalid/outputs/v2/validation/INVALID_sanity_v2_scorecam_buggy.csv",
+      "entries": 1,
+      "status": "INVALID - buggy ScoreCAM, retained as evidence"
+    },
+    {
+      "path": "archive/invalid/outputs/v2/validation/INVALID_sanity_v2_scorecam_buggy.json",
+      "entries": 1,
+      "status": "INVALID - buggy ScoreCAM, retained as evidence"
+    }
+  ],
+  "problems": [],
+  "consistency": [
+    {
+      "check": "both attribution datasets use the frozen checkpoint",
+      "pass": true
+    },
+    {
+      "check": "Phase J uses the frozen checkpoint",
+      "pass": true
+    },
+    {
+      "check": "Semantic DGS uses the frozen checkpoint",
+      "pass": true
+    },
+    {
+      "check": "Semantic DGS uses the frozen PRIMARY configuration",
+      "pass": true
+    },
+    {
+      "check": "Phase J and Semantic DGS use the same manifest",
+      "pass": true
+    },
+    {
+      "check": "seed experiment includes the frozen model as one seed",
+      "pass": true
+    },
+    {
+      "check": "all seed models reach test accuracy 1.0000",
+      "pass": true
+    },
+    {
+      "check": "true FID uses InceptionV3 pool3 2048-d, not a substitute feature space",
+      "pass": true
+    },
+    {
+      "check": "the n=100 FID uses exactly the fixed DGS manifest",
+      "pass": true
+    },
+    {
+      "check": "FID and the ResNet18 Frechet distance are kept as distinct quantities",
+      "pass": true
+    },
+    {
+      "check": "IG recorded as failing its sanity criterion",
+      "pass": true
+    }
+  ]
+}

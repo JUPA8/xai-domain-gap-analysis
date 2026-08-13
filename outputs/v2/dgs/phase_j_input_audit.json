@@ -1,0 +1,199 @@
+{
+  "checks": [
+    {
+      "check": "checkpoint file is the V2 model",
+      "pass": true,
+      "detail": "6d2e77d356af4795"
+    },
+    {
+      "check": "Grad-CAM dataset built from it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ScoreCAM dataset built from it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "same epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest hash",
+      "pass": true,
+      "detail": "4d4da5a71c4c0083"
+    },
+    {
+      "check": "both datasets name the same manifest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest seed 42",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "100 real + 100 synthetic",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Grad-CAM covers 100 + 100",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ScoreCAM covers 100 + 100",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "identical image_id sequence, same order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "that sequence equals the manifest order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no duplicate image_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "domains agree per image",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "true labels agree per image",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "logits identical per image",
+      "pass": true,
+      "detail": "max diff 0.00e+00"
+    },
+    {
+      "check": "same preprocessing string",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Grad-CAM target uses the true label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ScoreCAM target uses the true label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "both target +logit synthetic / -logit real",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "layer2 resolves to the same module for both datasets (BasicBlock, 128 channels)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "layer3 resolves to the same module for both datasets (BasicBlock, 256 channels)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "layer4 resolves to the same module for both datasets (BasicBlock, 512 channels)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "both datasets declare the same layer names",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ScoreCAM channel counts match the model",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "gradcam layer3: 200 maps, shape (224, 224), finite, 0 degenerate, range [0.000, 1.000]",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "gradcam layer4: 200 maps, shape (224, 224), finite, 0 degenerate, range [0.000, 1.000]",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "scorecam layer3: 200 maps, shape (224, 224), finite, 0 degenerate, range [0.105, 1.000]",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "scorecam layer4: 200 maps, shape (224, 224), finite, 0 degenerate, range [0.011, 1.000]",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Phase J reads only the two v2 attribution npz files",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "the ScoreCAM dataset is from the trained model, not Phase H randomisation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "mask geometry matches the CAM geometry (both 224x224 under V2 preprocessing)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "every real image has an ego-vehicle region",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "NOT every synthetic image has one - asymmetry recorded",
+      "pass": true,
+      "detail": "92/100"
+    }
+  ],
+  "n_pass": 34,
+  "n_total": 34,
+  "all_pass": true,
+  "checkpoint_sha": "6d2e77d356af4795",
+  "manifest_sha": "4d4da5a71c4c0083",
+  "ego_vehicle_regions": {
+    "real": {
+      "n": 100,
+      "missing_label_files": 0,
+      "n_with_region": 100,
+      "area_mean": 0.0681931600765306,
+      "area_min": 0.06307796556122448,
+      "area_max": 0.07555404974489796,
+      "topmost_row_mean": 180.49
+    },
+    "synthetic": {
+      "n": 100,
+      "missing_label_files": 0,
+      "n_with_region": 92,
+      "area_mean": 0.1148423549107143,
+      "area_min": 0.0,
+      "area_max": 0.18427136479591838,
+      "topmost_row_mean": 192.53
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "shapes": {
+    "layer2": [
+      128,
+      28,
+      28
+    ],
+    "layer3": [
+      256,
+      14,
+      14
+    ],
+    "layer4": [
+      512,
+      7,
+      7
+    ]
+  },
+  "reference_agreement": {
+    "real (Cityscapes)|layer2": {
+      "max_abs_diff": 0.0,
+      "relative": 0.0
+    },
+    "real (Cityscapes)|layer3": {
+      "max_abs_diff": 0.0,
+      "relative": 0.0
+    },
+    "real (Cityscapes)|layer4": {
+      "max_abs_diff": 0.0,
+      "relative": 0.0
+    },
+    "synthetic (GTA5)|layer2": {
+      "max_abs_diff": 0.0,
+      "relative": 0.0
+    },
+    "synthetic (GTA5)|layer3": {
+      "max_abs_diff": 0.0,
+      "relative": 0.0
+    },
+    "synthetic (GTA5)|layer4": {
+      "max_abs_diff": 0.0,
+      "relative": 0.0
+    }
+  },
+  "finite_difference": {
+    "real (Cityscapes)": {
+      "max_rel_err": 0.002284504219915492,
+      "eps": 0.01,
+      "Z": 49,
+      "channels": [
+        509,
+        460,
+        452,
+        66,
+        448
+      ]
+    },
+    "synthetic (GTA5)": {
+      "max_rel_err": 0.004901931832007841,
+      "eps": 0.01,
+      "Z": 49,
+      "channels": [
+        182,
+        28,
+        502,
+        212,
+        414
+      ]
+    }
+  },
+  "target_score": {
+    "-logit (evidence FOR real)": {
+      "layer2": {
+        "nonzero_frac": 0.7525510204081632,
+        "max": 0.03752772510051727
+      },
+      "layer3": {
+        "nonzero_frac": 0.6020408163265306,
+        "max": 0.08444398641586304
+      },
+      "layer4": {
+        "nonzero_frac": 1.0,
+        "max": 0.43538251519203186
+      }
+    },
+    "+logit (evidence FOR synthetic)": {
+      "layer2": {
+        "nonzero_frac": 0.24744897959183673,
+        "max": 0.02175288274884224
+      },
+      "layer3": {
+        "nonzero_frac": 0.3979591836734694,
+        "max": 0.046552371233701706
+      },
+      "layer4": {
+        "nonzero_frac": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "logit_vs_probability": {
+    "sigmoid_prime": 7.152552257139178e-07,
+    "alpha_abs_mean_logit": 0.0005343936500139534,
+    "alpha_abs_mean_prob": 3.8222783271812943e-10,
+    "normalised_cam_max_diff": 1.7881393432617188e-07
+  },
+  "all_passed": true
+}

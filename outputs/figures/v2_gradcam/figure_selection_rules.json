@@ -1,0 +1,35 @@
+{
+  "figure_A": {
+    "rule": "4 images per domain with fused-map Gini closest to the domain median; Cityscapes restricted to four different cities",
+    "real": [
+      "bremen_000241_000019_leftImg8bit.png",
+      "jena_000094_000019_leftImg8bit.png",
+      "hamburg_000000_080438_leftImg8bit.png",
+      "stuttgart_000140_000019_leftImg8bit.png"
+    ],
+    "synthetic": [
+      "02221.png",
+      "02122.png",
+      "01093.png",
+      "00082.png"
+    ]
+  },
+  "figure_B": {
+    "rule": "per domain: lowest, median and highest |logit| in the 100-image sample",
+    "real": [
+      "bremen_000009_000019_leftImg8bit.png",
+      "tubingen_000061_000019_leftImg8bit.png",
+      "bochum_000000_005537_leftImg8bit.png"
+    ],
+    "synthetic": [
+      "01647.png",
+      "01691.png",
+      "00326.png"
+    ]
+  },
+  "figure_C_D": {
+    "rule": "all 100 images per domain, no selection",
+    "coef_variation_real": 0.31280791759490967,
+    "coef_variation_synth": 0.4048682749271393
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "device": "cpu",
+  "torch": "2.8.0",
+  "ig_steps": 200,
+  "ig_batch": 25,
+  "initial_backend": {
+    "cudnn_enabled": true,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false
+  },
+  "configs": {
+    "default": {
+      "backend": {
+        "cudnn_enabled": true,
+        "cudnn_deterministic": false,
+        "cudnn_benchmark": false
+      },
+      "images": {
+        "aachen_000009_000019_leftImg8bit.png": {
+          "H1_cpu_ref_vs_cpu_batched": {
+            "raw_max_abs": 0.0002472996711730957,
+            "raw_relative": 0.0007111296290531754,
+            "raw_mean_abs": 3.854179340123665e-06,
+            "sign_agreement": 0.9999269238945578,
+            "saliency_spearman": 0.9999998500249496,
+            "saliency_pearson": 1.0,
+            "normalised_max_abs": 0.0007204264402389526,
+            "normalised_mean_abs": 1.1305075531709008e-05
+          },
+          "H5_float64_cpu_ref_vs_batched": {
+            "raw_max_abs": 0.0,
+            "raw_relative": 0.0,
+            "raw_mean_abs": 0.0,
+            "sign_agreement": 1.0,
+            "saliency_spearman": 1.0,
+            "saliency_pearson": 1.0,
+            "normalised_max_abs": 5.551115123125783e-16,
+            "normalised_mean_abs": 1.3851758831073066e-17
+          }
+        },
+        "00023.png": {
+          "H1_cpu_ref_vs_cpu_batched": {
+            "raw_max_abs": 0.0002108253538608551,
+            "raw_relative": 0.0004841174522880465,
+            "raw_mean_abs": 4.528888894128613e-06,
+            "sign_agreement": 0.9999003507653061,
+            "saliency_spearman": 0.9999999241761297,
+            "saliency_pearson": 1.0,
+            "normalised_max_abs": 0.0004323236644268036,
+            "normalised_mean_abs": 1.367774348182138e-05
+          },
+          "H5_float64_cpu_ref_vs_batched": {
+            "raw_max_abs": 0.0,
+            "raw_relative": 0.0,
+            "raw_mean_abs": 0.0,
+            "sign_agreement": 1.0,
+            "saliency_spearman": 1.0,
+            "saliency_pearson": 0.9999999999999976,
+            "normalised_max_abs": 3.885780586188048e-16,
+            "normalised_mean_abs": 1.495610950268161e-17
+          }
+        }
+      },
+      "downstream_rho_max_drift": 2.3012604813410498e-06
+    }
+  }
+}

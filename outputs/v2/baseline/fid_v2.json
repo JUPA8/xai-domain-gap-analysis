@@ -1,0 +1,93 @@
+{
+  "metric": "FID - Frechet Inception Distance",
+  "definition": "||mu_r - mu_s||^2 + Tr(S_r + S_s - 2 (S_r S_s)^(1/2)) on InceptionV3 pool3 activations (2048-d)",
+  "feature_extractor": "torchvision inception_v3, IMAGENET1K_V1, fc replaced by Identity -> 2048-d pool3",
+  "declared_before_running": {
+    "protocols": {
+      "project_aligned": "the same 224x224 crop the classifier and attributions saw, bilinearly resized to 299 - PRIMARY, keeps FID and the DGS on identical pixels",
+      "conventional": "full original image resized to 299 - the standard FID pipeline, reported for comparability in kind"
+    },
+    "sample_sizes": [
+      100,
+      1000,
+      2500
+    ],
+    "rank_caveat": "FID fits a 2048x2048 covariance; rank <= n-1, so n=100 and n=1000 are rank deficient and FID is biased upward. Reported at three sample sizes so the bias is visible rather than hidden",
+    "manifest_alignment": "the n=100 estimate uses exactly the fixed DGS manifest",
+    "selection_seed": 20260817
+  },
+  "results": {
+    "project_aligned|n100": {
+      "protocol": "project_aligned",
+      "n_per_domain": 100,
+      "FID": 186.19798778784582,
+      "covariance_rank_deficient": true,
+      "rank_available": 99,
+      "feature_dim": 2048,
+      "is_fixed_manifest": true
+    },
+    "project_aligned|n1000": {
+      "protocol": "project_aligned",
+      "n_per_domain": 1000,
+      "FID": 126.59732747427492,
+      "covariance_rank_deficient": true,
+      "rank_available": 999,
+      "feature_dim": 2048,
+      "is_fixed_manifest": false
+    },
+    "project_aligned|n2500": {
+      "protocol": "project_aligned",
+      "n_per_domain": 2500,
+      "FID": 114.12907396740627,
+      "covariance_rank_deficient": false,
+      "rank_available": 2499,
+      "feature_dim": 2048,
+      "is_fixed_manifest": false
+    },
+    "project_aligned|features_shape": [
+      2500,
+      2048
+    ],
+    "conventional|n100": {
+      "protocol": "conventional",
+      "n_per_domain": 100,
+      "FID": 172.97779093194725,
+      "covariance_rank_deficient": true,
+      "rank_available": 99,
+      "feature_dim": 2048,
+      "is_fixed_manifest": true
+    },
+    "conventional|n1000": {
+      "protocol": "conventional",
+      "n_per_domain": 1000,
+      "FID": 103.9167849825076,
+      "covariance_rank_deficient": true,
+      "rank_available": 999,
+      "feature_dim": 2048,
+      "is_fixed_manifest": false
+    },
+    "conventional|n2500": {
+      "protocol": "conventional",
+      "n_per_domain": 2500,
+      "FID": 90.9087976657838,
+      "covariance_rank_deficient": false,
+      "rank_available": 2499,
+      "feature_dim": 2048,
+      "is_fixed_manifest": false
+    },
+    "conventional|features_shape": [
+      2500,
+      2048
+    ]
+  },
+  "provenance": {
+    "manifest_sha256_16": "4d4da5a71c4c0083",
+    "n_real_available": 5000,
+    "n_synth_available": 2500,
+    "environment": {
+      "python": "3.9.22",
+      "torch": "2.8.0",
+      "numpy": "2.0.2"
+    }
+  }
+}

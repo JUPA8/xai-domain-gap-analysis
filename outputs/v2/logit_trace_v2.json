@@ -1,0 +1,108 @@
+{
+  "convention": {
+    "n_outputs": 1,
+    "positive_class": "synthetic (GTA5), label 1",
+    "negative_class": "real (Cityscapes), label 0",
+    "probability_synthetic": "sigmoid(logit)",
+    "probability_real": "1 - sigmoid(logit) = sigmoid(-logit)",
+    "decision_rule": "predict synthetic iff sigmoid(logit) > 0.5, equivalently logit > 0",
+    "loss": "BCEWithLogitsLoss"
+  },
+  "checkpoint": "outputs/v2/best_model_v2.pt",
+  "checkpoint_sha256_16": "6d2e77d356af4795",
+  "examples": [
+    {
+      "image_path": "leftImg8bit_trainvaltest/leftImg8bit/train/dusseldorf/dusseldorf_000001_000019_leftImg8bit.png",
+      "true_label": 0,
+      "true_domain": "real (Cityscapes)",
+      "checkpoint": "outputs/v2/best_model_v2.pt",
+      "checkpoint_sha256_16": "6d2e77d356af4795",
+      "checkpoint_epoch": 29,
+      "preprocessing": {
+        "native_size": [
+          2048,
+          1024
+        ],
+        "resized_to": [
+          448,
+          224
+        ],
+        "crop_box_xyxy": [
+          112,
+          0,
+          336,
+          224
+        ],
+        "final_shape": [
+          3,
+          224,
+          224
+        ],
+        "normalization_mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "normalization_std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "deterministic": true
+      },
+      "raw_logit": -14.122817039489746,
+      "sigmoid_probability_synthetic": 7.354246349677851e-07,
+      "probability_real": 0.999999264575365,
+      "predicted_label": 0,
+      "predicted_domain": "real (Cityscapes)",
+      "correct": true
+    },
+    {
+      "image_path": "images/00581.png",
+      "true_label": 1,
+      "true_domain": "synthetic (GTA5)",
+      "checkpoint": "outputs/v2/best_model_v2.pt",
+      "checkpoint_sha256_16": "6d2e77d356af4795",
+      "checkpoint_epoch": 29,
+      "preprocessing": {
+        "native_size": [
+          1914,
+          1052
+        ],
+        "resized_to": [
+          407,
+          224
+        ],
+        "crop_box_xyxy": [
+          92,
+          0,
+          316,
+          224
+        ],
+        "final_shape": [
+          3,
+          224,
+          224
+        ],
+        "normalization_mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "normalization_std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "deterministic": true
+      },
+      "raw_logit": 14.148660659790039,
+      "sigmoid_probability_synthetic": 0.9999992847442627,
+      "probability_real": 7.152557373046875e-07,
+      "predicted_label": 1,
+      "predicted_domain": "synthetic (GTA5)",
+      "correct": true
+    }
+  ],
+  "all_checks_passed": true
+}

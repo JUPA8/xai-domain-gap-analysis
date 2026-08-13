@@ -1,0 +1,73 @@
+{
+  "acceptance_criterion": "mean |rho| after full randomization (step 5, layer1) < 0.3 in BOTH domains",
+  "threshold": 0.3,
+  "steps": [
+    "trained",
+    "classifier",
+    "layer4",
+    "layer3",
+    "layer2",
+    "layer1"
+  ],
+  "n_per_domain": 100,
+  "seed": 42,
+  "checkpoint": "outputs/v2/best_model_v2.pt",
+  "similarity": "Spearman rank correlation of flattened maps",
+  "runtime_min": 3.42,
+  "results": {
+    "gradcam": {
+      "real": {
+        "mean_rho_by_step": [
+          -0.00877619,
+          0.05631394,
+          -0.01939384,
+          -0.057038000000000005,
+          -0.07676762
+        ],
+        "final_mean_rho": -0.07676762,
+        "final_sd": 0.1608503963708583,
+        "passes": true
+      },
+      "synthetic": {
+        "mean_rho_by_step": [
+          0.025613079999999996,
+          0.006512509999999991,
+          -0.028597670000000002,
+          -0.05805587999999998,
+          -0.07432526
+        ],
+        "final_mean_rho": -0.07432526,
+        "final_sd": 0.21476418847547113,
+        "passes": true
+      },
+      "verdict": "PASS"
+    },
+    "gradcam_fused": {
+      "real": {
+        "mean_rho_by_step": [
+          -0.009700780000000003,
+          0.004919359999999996,
+          -0.05491525000000001,
+          -0.08041627,
+          -0.08626099999999999
+        ],
+        "final_mean_rho": -0.08626099999999999,
+        "final_sd": 0.2570755032436576,
+        "passes": true
+      },
+      "synthetic": {
+        "mean_rho_by_step": [
+          0.10472963000000002,
+          -0.022255429999999993,
+          -0.046465820000000005,
+          -0.058080029999999984,
+          -0.07316054999999999
+        ],
+        "final_mean_rho": -0.07316054999999999,
+        "final_sd": 0.27077122165893897,
+        "passes": true
+      },
+      "verdict": "PASS"
+    }
+  }
+}

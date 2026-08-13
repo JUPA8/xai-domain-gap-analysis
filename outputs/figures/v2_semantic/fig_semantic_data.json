@@ -1,0 +1,329 @@
+{
+  "note": "numbers behind the semantic DGS figures",
+  "per_class": {
+    "traffic_light": {
+      "n_real": 28,
+      "n_synth": 25,
+      "area_real_pct": 0.4469268176020408,
+      "area_synth_pct": 0.24657206632653061,
+      "area_cohen_d": 0.7439509379174116,
+      "enrich_real": 1.089342154098452,
+      "enrich_synth": 0.25538674645529236,
+      "enrich_gap": 0.8339554076431597,
+      "enrich_d": 2.7332988957673257,
+      "enrich_ci": [
+        0.6733313689489545,
+        0.9932727364095962
+      ],
+      "enrich_signed_d": 2.7332988957673257,
+      "mass_real_pct": 0.4574784288273014,
+      "mass_synth_pct": 0.060694536779826135,
+      "mass_d": 1.562980821138648,
+      "mass_gap": 0.003967838920474752
+    },
+    "vegetation": {
+      "n_real": 94,
+      "n_synth": 95,
+      "area_real_pct": 16.25234493731003,
+      "area_synth_pct": 6.11999446160043,
+      "area_cohen_d": 1.2028407318862666,
+      "enrich_real": 1.0461110099799504,
+      "enrich_synth": 0.44013289369383213,
+      "enrich_gap": 0.6059781162861183,
+      "enrich_d": 1.6592001730154147,
+      "enrich_ci": [
+        0.4991956078207098,
+        0.7108622143890838
+      ],
+      "enrich_signed_d": 1.6592001730154147,
+      "mass_real_pct": 15.917844244251562,
+      "mass_synth_pct": 2.9274537446532136,
+      "mass_d": 1.7444814250728342,
+      "mass_gap": 0.12990390499598348
+    },
+    "pole": {
+      "n_real": 93,
+      "n_synth": 92,
+      "area_real_pct": 1.0721400455343426,
+      "area_synth_pct": 1.125819723269743,
+      "area_cohen_d": 0.06531643248343237,
+      "enrich_real": 0.8645503018641668,
+      "enrich_synth": 0.37922739985178744,
+      "enrich_gap": 0.4853229020123794,
+      "enrich_d": 1.5205479451313884,
+      "enrich_ci": [
+        0.38913003389101675,
+        0.5742314360283431
+      ],
+      "enrich_signed_d": 1.5205479451313884,
+      "mass_real_pct": 0.9519665813695992,
+      "mass_synth_pct": 0.40936913694866117,
+      "mass_d": 0.8025467383433474,
+      "mass_gap": 0.005425974444209381
+    },
+    "building": {
+      "n_real": 96,
+      "n_synth": 92,
+      "area_real_pct": 17.33888379570578,
+      "area_synth_pct": 8.141364137366903,
+      "area_cohen_d": 0.9184978413943752,
+      "enrich_real": 1.0051283960992339,
+      "enrich_synth": 0.5860354263258509,
+      "enrich_gap": 0.41909296977338295,
+      "enrich_d": 1.0797883434753066,
+      "enrich_ci": [
+        0.30785651108224504,
+        0.5303615617138577
+      ],
+      "enrich_signed_d": 1.0797883434753066,
+      "mass_real_pct": 16.52058010175064,
+      "mass_synth_pct": 4.18621948776346,
+      "mass_d": 1.4029598250970658,
+      "mass_gap": 0.1233436061398718
+    },
+    "person": {
+      "n_real": 57,
+      "n_synth": 28,
+      "area_real_pct": 2.032984246330111,
+      "area_synth_pct": 0.33973271228134105,
+      "area_cohen_d": 0.6987942021712682,
+      "enrich_real": 0.9309280036225772,
+      "enrich_synth": 0.4071858683487203,
+      "enrich_gap": 0.5237421352738569,
+      "enrich_d": 1.0262008464521906,
+      "enrich_ci": [
+        0.3166543400443494,
+        0.7341297361303474
+      ],
+      "enrich_signed_d": 1.0262008464521906,
+      "mass_real_pct": 1.6414556618415548,
+      "mass_synth_pct": 0.17648647073570956,
+      "mass_d": 0.7485225345597226,
+      "mass_gap": 0.014649691911058452
+    },
+    "fence": {
+      "n_real": 35,
+      "n_synth": 46,
+      "area_real_pct": 1.4585231413994169,
+      "area_synth_pct": 0.8269586706965395,
+      "area_cohen_d": 0.33464172852551644,
+      "enrich_real": 0.9241735123046981,
+      "enrich_synth": 0.5325852157454716,
+      "enrich_gap": 0.39158829655922656,
+      "enrich_d": 0.8824981997717056,
+      "enrich_ci": [
+        0.19712652169677092,
+        0.5917762915606616
+      ],
+      "enrich_signed_d": 0.8824981997717056,
+      "mass_real_pct": 0.9797207676342448,
+      "mass_synth_pct": 0.4170684075032997,
+      "mass_d": 0.460784583455216,
+      "mass_gap": 0.005626523601309451
+    },
+    "road": {
+      "n_real": 99,
+      "n_synth": 100,
+      "area_real_pct": 38.0009437487116,
+      "area_synth_pct": 41.2348333864796,
+      "area_cohen_d": 0.4924024356136309,
+      "enrich_real": 0.943793043751757,
+      "enrich_synth": 1.1342529252861007,
+      "enrich_gap": -0.19045988153434368,
+      "enrich_d": 0.7943675324703621,
+      "enrich_ci": [
+        -0.25638850313228895,
+        -0.12395091092964156
+      ],
+      "enrich_signed_d": -0.7943675324703621,
+      "mass_real_pct": 35.8413923102428,
+      "mass_synth_pct": 46.713243956660946,
+      "mass_d": 0.9484765508980846,
+      "mass_gap": -0.1087185164641814
+    },
+    "sky": {
+      "n_real": 78,
+      "n_synth": 98,
+      "area_real_pct": 7.158494407378335,
+      "area_synth_pct": 20.184176189608497,
+      "area_cohen_d": 1.7819713807188438,
+      "enrich_real": 0.5809055756388475,
+      "enrich_synth": 0.8377622860464152,
+      "enrich_gap": -0.25685671040756775,
+      "enrich_d": 0.6622361963948902,
+      "enrich_ci": [
+        -0.3686167499841056,
+        -0.1383037238504953
+      ],
+      "enrich_signed_d": -0.6622361963948902,
+      "mass_real_pct": 4.127492827088797,
+      "mass_synth_pct": 17.188611333763813,
+      "mass_d": 1.6954383846604852,
+      "mass_gap": -0.13061118506675015
+    },
+    "terrain": {
+      "n_real": 41,
+      "n_synth": 74,
+      "area_real_pct": 1.0187068348680934,
+      "area_synth_pct": 2.7174615623276335,
+      "area_cohen_d": 0.5438777168636422,
+      "enrich_real": 0.9226471657684734,
+      "enrich_synth": 0.6177847049158592,
+      "enrich_gap": 0.30486246085261415,
+      "enrich_d": 0.5872965040078991,
+      "enrich_ci": [
+        0.12342102547828894,
+        0.4883200894175131
+      ],
+      "enrich_signed_d": 0.5872965040078991,
+      "mass_real_pct": 1.0127654524174496,
+      "mass_synth_pct": 2.534997758202375,
+      "mass_d": 0.3297047324527659,
+      "mass_gap": -0.015222323057849253
+    },
+    "car": {
+      "n_real": 91,
+      "n_synth": 74,
+      "area_real_pct": 5.076898547880691,
+      "area_synth_pct": 2.5889409817981246,
+      "area_cohen_d": 0.5325951844189988,
+      "enrich_real": 0.9925457596367613,
+      "enrich_synth": 0.6709377435834406,
+      "enrich_gap": 0.3216080160533207,
+      "enrich_d": 0.5530296547235056,
+      "enrich_ci": [
+        0.13676605460936403,
+        0.5002013272738033
+      ],
+      "enrich_signed_d": 0.5530296547235056,
+      "mass_real_pct": 4.885076224709076,
+      "mass_synth_pct": 1.7799189816980365,
+      "mass_d": 0.6617865841801764,
+      "mass_gap": 0.03105157243011039
+    },
+    "ego_vehicle": {
+      "n_real": 100,
+      "n_synth": 92,
+      "area_real_pct": 6.81931600765306,
+      "area_synth_pct": 12.482864664208076,
+      "area_cohen_d": 2.296385838733382,
+      "enrich_real": 1.9449185992256652,
+      "enrich_synth": 1.6986132818558426,
+      "enrich_gap": 0.24630531736982264,
+      "enrich_d": 0.38794447873088106,
+      "enrich_ci": [
+        0.062396265156141786,
+        0.42509012994105316
+      ],
+      "enrich_signed_d": 0.38794447873088106,
+      "mass_real_pct": 13.16199575524666,
+      "mass_synth_pct": 21.400889096773223,
+      "mass_d": 1.1158609408709774,
+      "mass_gap": -0.08238893341526562
+    },
+    "sidewalk": {
+      "n_real": 82,
+      "n_synth": 79,
+      "area_real_pct": 3.2367772756968645,
+      "area_synth_pct": 2.274071218677344,
+      "area_cohen_d": 0.36602183375078257,
+      "enrich_real": 0.7139782264899056,
+      "enrich_synth": 0.9245915913033521,
+      "enrich_gap": -0.2106133648134465,
+      "enrich_d": 0.38781027755771663,
+      "enrich_ci": [
+        -0.3816932450434694,
+        -0.04451585782294611
+      ],
+      "enrich_signed_d": -0.38781027755771663,
+      "mass_real_pct": 2.2481324590750766,
+      "mass_synth_pct": 2.2371527490711385,
+      "mass_d": 0.003807800798172527,
+      "mass_gap": 0.00010979710003937784
+    }
+  },
+  "ranking_matrix": {
+    "traffic_light": {
+      "gradcam|layer3": 2.7332988957673257,
+      "gradcam|layer4": 2.4888606199025056,
+      "scorecam|layer3": 1.2089765983825584,
+      "scorecam|layer4": 2.273342766716522
+    },
+    "vegetation": {
+      "gradcam|layer3": 1.6592001730154147,
+      "gradcam|layer4": 1.6698132238548014,
+      "scorecam|layer3": 1.3100832059952614,
+      "scorecam|layer4": 1.7592392739729277
+    },
+    "pole": {
+      "gradcam|layer3": 1.5205479451313884,
+      "gradcam|layer4": 2.3134155670711234,
+      "scorecam|layer3": 1.61535721081045,
+      "scorecam|layer4": 2.406414464841581
+    },
+    "building": {
+      "gradcam|layer3": 1.0797883434753066,
+      "gradcam|layer4": 1.8078873652429865,
+      "scorecam|layer3": 1.7884161560424858,
+      "scorecam|layer4": 1.9093635514294183
+    },
+    "person": {
+      "gradcam|layer3": 1.0262008464521906,
+      "gradcam|layer4": 1.419490773499119,
+      "scorecam|layer3": 1.2977047990361867,
+      "scorecam|layer4": 1.2382579164581597
+    },
+    "fence": {
+      "gradcam|layer3": 0.8824981997717056,
+      "gradcam|layer4": 1.4629079033333694,
+      "scorecam|layer3": 0.7641644318530922,
+      "scorecam|layer4": 1.5167331214744124
+    },
+    "road": {
+      "gradcam|layer3": 0.7943675324703621,
+      "gradcam|layer4": 2.2038654353093436,
+      "scorecam|layer3": 1.9426986685433312,
+      "scorecam|layer4": 2.3388116992775747
+    },
+    "sky": {
+      "gradcam|layer3": 0.6622361963948902,
+      "gradcam|layer4": 2.06149136186181,
+      "scorecam|layer3": 1.1533564481469198,
+      "scorecam|layer4": 2.282258872916823
+    },
+    "terrain": {
+      "gradcam|layer3": 0.5872965040078991,
+      "gradcam|layer4": 1.1751489697515867,
+      "scorecam|layer3": 0.4883746621299924,
+      "scorecam|layer4": 1.104448813243995
+    },
+    "car": {
+      "gradcam|layer3": 0.5530296547235056,
+      "gradcam|layer4": 0.9269162650278832,
+      "scorecam|layer3": 1.3959125324577706,
+      "scorecam|layer4": 0.9021066991122078
+    },
+    "ego_vehicle": {
+      "gradcam|layer3": 0.38794447873088106,
+      "gradcam|layer4": 1.5240952050440166,
+      "scorecam|layer3": 1.4397167912045128,
+      "scorecam|layer4": 1.7417113179270711
+    },
+    "sidewalk": {
+      "gradcam|layer3": 0.38781027755771663,
+      "gradcam|layer4": 0.07603283549224202,
+      "scorecam|layer3": 0.6499063337354756,
+      "scorecam|layer4": 0.041320953621639886
+    }
+  },
+  "examples": {
+    "real": {
+      "image_id": "darmstadt_000082_000019_leftImg8bit.png",
+      "enrichment": 1.1022081267479669
+    },
+    "synthetic": {
+      "image_id": "01840.png",
+      "enrichment": 0.19095864697360487
+    }
+  }
+}

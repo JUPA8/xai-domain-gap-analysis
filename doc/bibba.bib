@@ -1,0 +1,230 @@
+% Bibliography for xAI Domain Gap Score project
+% Citation keys match the reference planning document exactly.
+% A — Domain Adaptation / Domain Gap Theory
+
+@article{ben-david2010domain,
+  author    = {Ben-David, Shai and Blitzer, John and Crammer, Koby and
+               Kulesza, Alex and Pereira, Fernando and Vaughan, Jennifer Wortman},
+  title     = {A Theory of Learning from Different Domains},
+  journal   = {Machine Learning},
+  year      = {2010},
+  volume    = {79},
+  number    = {1--2},
+  pages     = {151--175},
+  publisher = {Springer},
+  doi       = {10.1007/s10994-009-5152-4}
+}
+
+@article{ganin2016dann,
+  author    = {Ganin, Yaroslav and Ustinova, Evgeniya and Ajakan, Hana and
+               Germain, Pascal and Larochelle, Hugo and Laviolette, Fran\c{c}ois and
+               Marchand, Mario and Lempitsky, Victor},
+  title     = {Domain-Adversarial Training of Neural Networks},
+  journal   = {Journal of Machine Learning Research},
+  year      = {2016},
+  volume    = {17},
+  number    = {1},
+  pages     = {2096--2030}
+}
+
+% B — Synthetic-to-Real Datasets
+
+@inproceedings{richter2016playing,
+  author    = {Richter, Stephan R. and Vineet, Vibhav and Roth, Stefan and Koltun, Vladlen},
+  title     = {Playing for Data: Ground Truth from Computer Games},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2016},
+  pages     = {102--118},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-319-46475-6\_7}
+}
+
+@inproceedings{cordts2016cityscapes,
+  author    = {Cordts, Marius and Omran, Mohamed and Ramos, Sebastian and
+               Rehfeld, Timo and Enzweiler, Markus and Benenson, Rodrigo and
+               Franke, Uwe and Roth, Stefan and Schiele, Bernt},
+  title     = {The {Cityscapes} Dataset for Semantic Urban Scene Understanding},
+  booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2016},
+  pages     = {3213--3223},
+  doi       = {10.1109/CVPR.2016.350}
+}
+
+@inproceedings{ros2016synthia,
+  author    = {Ros, German and Sellart, Laura and Materzynska, Joanna and
+               Vazquez, David and Lopez, Antonio M.},
+  title     = {The {SYNTHIA} Dataset: A Large Collection of Synthetic Images
+               for Semantic Segmentation of Urban Scenes},
+  booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2016},
+  pages     = {3234--3243},
+  doi       = {10.1109/CVPR.2016.352}
+}
+
+% ============================================================
+% C — Dataset Comparison Metrics
+% ============================================================
+
+@inproceedings{heusel2017fid,
+  author    = {Heusel, Martin and Ramsauer, Hubert and Unterthiner, Thomas and
+               Nessler, Bernhard and Hochreiter, Sepp},
+  title     = {{GAN}s Trained by a Two Time-Scale Update Rule Converge to a
+               Local {N}ash Equilibrium},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2017},
+  volume    = {30}
+}
+
+@inproceedings{binkowski2018kid,
+  author    = {Bi{\'n}kowski, Miko{\l}aj and Sutherland, Danica J. and
+               Arbel, Michael and Gretton, Arthur},
+  title     = {Demystifying {MMD} {GAN}s},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2018}
+}
+
+% D — Explainable AI Methods
+
+
+@inproceedings{selvaraju2017gradcam,
+  author    = {Selvaraju, Ramprasaath R. and Cogswell, Michael and Das, Abhishek and
+               Vedantam, Ramakrishna and Parikh, Devi and Batra, Dhruv},
+  title     = {{Grad-CAM}: Visual Explanations from Deep Networks via
+               Gradient-Based Localization},
+  booktitle = {IEEE International Conference on Computer Vision (ICCV)},
+  year      = {2017},
+  pages     = {618--626},
+  doi       = {10.1109/ICCV.2017.74}
+}
+
+@inproceedings{sundararajan2017integrated,
+  author    = {Sundararajan, Mukund and Taly, Ankur and Yan, Qiqi},
+  title     = {Axiomatic Attribution for Deep Networks},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2017},
+  pages     = {3319--3328}
+}
+
+@inproceedings{wang2020scorecam,
+  author    = {Wang, Haofan and Wang, Zifan and Du, Mengnan and Yang, Fan and
+               Zhang, Zijian and Ding, Sirui and Mardziel, Piotr and Hu, Xia},
+  title     = {Score-{CAM}: Score-Weighted Visual Explanations for
+               Convolutional Neural Networks},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition
+               Workshops (CVPRW)},
+  year      = {2020},
+  pages     = {111--119},
+  doi       = {10.1109/CVPRW50498.2020.00020}
+}
+
+% E — Reliability and Sanity Checks for xAI
+
+@inproceedings{adebayo2018sanity,
+  author    = {Adebayo, Julius and Gilmer, Justin and Muelly, Michael and
+               Goodfellow, Ian and Hardt, Moritz and Kim, Been},
+  title     = {Sanity Checks for Saliency Maps},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2018},
+  volume    = {31}
+}
+
+@inproceedings{petsiuk2018rise,
+  author    = {Petsiuk, Vitali and Das, Abir and Saenko, Kate},
+  title     = {{RISE}: Randomized Input Sampling for Explanation of
+               Black-box Models},
+  booktitle = {British Machine Vision Conference (BMVC)},
+  year      = {2018}
+}
+
+% F — Dataset Bias, Shortcut Learning, Spurious Correlations
+
+@article{lapuschkin2019cleverhans,
+  author    = {Lapuschkin, Sebastian and W{\"a}ldchen, Stephan and Binder, Alexander and
+               Montavon, Gr{\'e}goire and Samek, Wojciech and M{\"u}ller, Klaus-Robert},
+  title     = {Unmasking Clever Hans Predictors and Assessing What Machines
+               Really Learn},
+  journal   = {Nature Communications},
+  year      = {2019},
+  volume    = {10},
+  number    = {1},
+  pages     = {1096},
+  doi       = {10.1038/s41467-019-08987-4}
+}
+
+@article{geirhos2020shortcut,
+  author    = {Geirhos, Robert and Jacobsen, J{\"o}rn-Henrik and Michaelis, Claudio and
+               Zeiler, Richard and Brendel, Wieland and Bethge, Matthias and
+               Wichmann, Felix A.},
+  title     = {Shortcut Learning in Deep Neural Networks},
+  journal   = {Nature Machine Intelligence},
+  year      = {2020},
+  volume    = {2},
+  number    = {11},
+  pages     = {665--673},
+  doi       = {10.1038/s42256-020-00257-z}
+}
+
+@inproceedings{torralba2011datasetbias,
+  author    = {Torralba, Antonio and Efros, Alexei A.},
+  title     = {Unbiased Look at Dataset Bias},
+  booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2011},
+  pages     = {1521--1528},
+  doi       = {10.1109/CVPR.2011.5995347}
+}
+
+% F2 — Domain Adaptation: label mapping and UDA methods
+
+% Used for the standard 33→19 class remapping from GTA5 to Cityscapes semantic classes.
+% DAFormer is the source of this label mapping protocol in the domain adaptation literature.
+@inproceedings{hoyer2022daformer,
+  author    = {Hoyer, Lukas and Dai, Dengxin and Van Gool, Luc},
+  title     = {{DAFormer}: Improving Network Architectures and Training Strategies
+               for Domain-Adaptive Semantic Segmentation},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2022},
+  pages     = {9924--9935},
+  doi       = {10.1109/CVPR52688.2022.00969}
+}
+
+% G — Domain Gap Scores and Interpretable Evaluation
+
+
+@inproceedings{gulrajani2021domainbed,
+  author    = {Gulrajani, Ishaan and Lopez-Paz, David},
+  title     = {In Search of Lost Domain Generalization},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2021}
+}
+
+@article{anders2022cleverhans,
+  author    = {Anders, Christopher J. and Weber, Leander and Neumann, David and
+               Samek, Wojciech and M{\"u}ller, Klaus-Robert and Lapuschkin, Sebastian},
+  title     = {Finding and Removing Clever Hans: Using Explanation Methods to
+               Debug and Improve Deep Models},
+  journal   = {Information Fusion},
+  year      = {2022},
+  volume    = {77},
+  pages     = {261--295},
+  doi       = {10.1016/j.inffus.2021.07.015}
+}
+
+@book{cohen1988power,
+  author    = {Cohen, Jacob},
+  title     = {Statistical Power Analysis for the Behavioral Sciences},
+  edition   = {2},
+  publisher = {Lawrence Erlbaum Associates},
+  address   = {Hillsdale, NJ},
+  year      = {1988}
+}
+
+@inproceedings{eden1961growth,
+  author    = {Eden, Murray},
+  title     = {A Two-Dimensional Growth Process},
+  booktitle = {Proceedings of the Fourth Berkeley Symposium on Mathematical
+               Statistics and Probability, Volume 4: Contributions to Biology
+               and Problems of Medicine},
+  pages     = {223--239},
+  publisher = {University of California Press},
+  year      = {1961}
+}

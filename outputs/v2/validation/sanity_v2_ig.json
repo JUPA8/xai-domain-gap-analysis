@@ -1,0 +1,63 @@
+{
+  "acceptance_criterion": "mean |rho| after full randomization (step 5, layer1) < 0.3 in BOTH domains",
+  "threshold": 0.3,
+  "steps": [
+    "trained",
+    "classifier",
+    "layer4",
+    "layer3",
+    "layer2",
+    "layer1"
+  ],
+  "n_per_domain": 100,
+  "seed": 42,
+  "checkpoint": "outputs/v2/best_model_v2.pt",
+  "similarity": "Spearman rank correlation of flattened maps",
+  "config_fingerprint": "20e598b483910fdd",
+  "device": "cuda",
+  "numerical_policy": {
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+  },
+  "n_completed_images": 200,
+  "ig_batch": 50,
+  "scorecam_batch": 32,
+  "runtime_min": 3.94,
+  "results": {
+    "ig": {
+      "real": {
+        "mean_rho_by_step": [
+          0.56810088,
+          0.5295096100000001,
+          0.49462828999999997,
+          0.46718979,
+          0.4238741100000001
+        ],
+        "final_mean_rho": 0.4238741100000001,
+        "final_sd": 0.13319745520090795,
+        "n": 100,
+        "n_degenerate_final_step": 0,
+        "final_mean_rho_excluding_degenerate": 0.4238741100000001,
+        "passes": false
+      },
+      "synthetic": {
+        "mean_rho_by_step": [
+          0.63990318,
+          0.54416916,
+          0.5213842,
+          0.505393,
+          0.43372027
+        ],
+        "final_mean_rho": 0.43372027,
+        "final_sd": 0.12694426453797736,
+        "n": 100,
+        "n_degenerate_final_step": 0,
+        "final_mean_rho_excluding_degenerate": 0.43372027,
+        "passes": false
+      },
+      "verdict": "FAIL"
+    }
+  }
+}

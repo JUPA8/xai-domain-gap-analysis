@@ -1,0 +1,1182 @@
+\documentclass[12pt, a4paper, oneside]{article}
+
+% ---- Packages ----
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array, makecell}
+\usepackage[table]{xcolor}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{caption}
+\usepackage{notoccite}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+% ---- Page geometry ----
+\geometry{a4paper, margin=2.5cm}
+
+% ---- Line spread and indentation ----
+\linespread{1.5}
+\setlength{\parindent}{0cm}
+
+% ---- Table column type ----
+\newcolumntype{Y}{>{\setstretch{1.25}\RaggedRight\arraybackslash}X}
+
+% ---- Figure path ----
+\graphicspath{
+  {../outputs/figures/v2_classifier/}
+  {../outputs/figures/v2_validation/}
+  {../outputs/figures/v2_control_contiguous/}
+  {../outputs/figures/v2_dgs/}
+  {../outputs/figures/v2_semantic/}
+  {../outputs/figures/v2_seeds/}
+  {../outputs/figures/v2_baseline/}
+  {../outputs/figures/v2_scorecam/}
+  {../outputs/figures/v2_gradcam/}
+  {img/}
+}
+
+% ---- Title macro ----
+\def\MYTITLE{Towards an Explainability-Based Domain Gap Score: Analysing the
+Cityscapes--GTA5 Distribution Shift with Attribution Maps}
+
+% ---- Page counter for front/back matter ----
+\newcounter{SeitenzahlSpeicher}
+
+\renewcommand{\contentsname}{Table of Contents}
+
+% ------------------------------------------------------------------
+\begin{document}
+% ------------------------------------------------------------------
+
+% Title page
+
+\begin{titlepage}
+    \centering
+    \vspace*{\fill}
+    {\LARGE\textsc{\MYTITLE}\par}
+    \vspace*{\fill}
+    Student Research Project 1 - Summer Semester 2026 \\
+    \vspace*{\fill}
+    Abdelrahman Mohamed Hussein Moharram Ahmed \\
+    \vspace*{\fill}
+    University of Applied Sciences Osnabrück \\
+    Department of Computer Science \\
+    Professor: Prof. Dr. Julius Schöning  \\
+    Supervisor: Mr. Paul Wachter \\
+    Matrikel-Nr: 1172575 \\
+    \vspace*{\fill}
+    31.08.2026
+    \vspace*{\fill}
+\end{titlepage}
+
+% Front matter
+
+\pagenumbering{Roman}
+
+\newpage
+\begin{spacing}{1}
+\section*{}
+\tableofcontents
+\end{spacing}
+
+\newpage
+\begin{spacing}{1}
+\section*{List of Figures}
+\addcontentsline{toc}{section}{List of Figures}
+\renewcommand{\listfigurename}{}
+\listoffigures
+\end{spacing}
+
+\newpage
+\begin{spacing}{1}
+\section*{List of Tables}
+\addcontentsline{toc}{section}{List of Tables}
+\renewcommand{\listtablename}{}
+\listoftables
+\end{spacing}
+
+% Main content
+
+\newpage
+\clearpage
+\setcounter{SeitenzahlSpeicher}{\value{page}}
+\pagenumbering{arabic}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Models trained on synthetic imagery usually degrade on real data, and the size of that
+domain gap is normally summarised by a distribution distance such as FID or by the accuracy
+of a classifier trained to separate the two datasets. Both approaches quantify how far apart
+two datasets are without indicating what differs between them. This project asks whether
+explainable AI can be used instead to compute a domain gap score that is semantically
+meaningful. A ResNet18 domain classifier separates Cityscapes from GTA5 perfectly, and its
+attribution maps are used to describe the evidence it relies on. Three attribution methods
+were validated with cascading parameter randomisation and with insertion and deletion
+curves; Integrated Gradients failed the randomisation criterion and was excluded, and
+Grad-CAM at \texttt{layer3} was fixed as the primary configuration. Two scores were computed
+from the resulting maps: a spatial score over nine map statistics, and a semantic score that
+compares per-class attribution density between the domains. The semantic decomposition is
+informative and reproducible. Real images receive markedly more attribution per pixel on
+traffic lights, vegetation and poles, while synthetic images receive more on road and sky,
+and the effect on poles cannot be explained by class size because poles occupy the same
+fraction of the frame in both datasets. Four independently trained models agree on this
+picture. The scalar spatial score, in contrast, varies by 38\,\% across those same models and
+by a factor of up to 3.7 between attribution layers, so it cannot be presented as a dataset
+distance. The defensible conclusion is that explainable AI supports a semantically meaningful,
+class-resolved measurement framework for the real--synthetic domain gap, but not a universal
+configuration-independent scalar score.
+
+\section{Introduction}
+\label{sec:introduction}
+
+Annotating a single Cityscapes driving image takes roughly 1.5 hours
+\cite{cordts2016cityscapes}. Rendering engines produce pixel-accurate labels at essentially
+no cost \cite{richter2016playing}, which makes synthetic data attractive for training
+perception models. Models trained on synthetic images nevertheless tend to perform worse on
+real scenes, and the difference between the two data distributions is commonly called the
+domain gap.
+
+Measuring that gap is usually done in one of two ways. The first is a distribution distance
+computed in some feature space, most often the Fréchet Inception Distance
+\cite{heusel2017fid} or the Kernel Inception Distance \cite{binkowski2018kid}. The second
+follows from domain adaptation theory: Ben-David et al.\ \cite{ben-david2010domain} bound the
+target error of a hypothesis by its source error plus a term proportional to the
+$\mathcal{H}$-divergence between the two distributions, and the accuracy of a classifier
+trained to discriminate the domains is a computable proxy for that divergence. Both give a
+single number. Neither indicates which visual structures the number comes from. A large FID
+may originate in colour grading, in texture statistics, or in a rendering artefact at the
+frame boundary, and the value itself cannot separate these possibilities. The problem becomes
+acute when the domain classifier is perfectly accurate, because the divergence proxy then
+saturates at its maximum and stops discriminating between a small gap and a large one.
+
+This project takes the domain classifier as the starting point rather than the endpoint. If
+a classifier separates two datasets perfectly, the image evidence it uses is itself a
+description of how they differ. Attribution methods from explainable AI can expose that
+evidence, and projecting it onto semantic classes converts an opaque scalar into a statement
+about which parts of a scene the datasets disagree on. The research question is therefore:
+
+\begin{quote}
+Can explainable AI be used to compute a semantically meaningful domain gap score between real
+and synthetic image datasets?
+\end{quote}
+
+Answering this requires more than computing a number from attribution maps. It requires
+evidence that the attribution method is trustworthy for the model in question, that the
+resulting score reflects the model's behaviour rather than an artefact of image geometry, and
+that the semantic differences it reports are not simply a restatement of how much of each
+image every class occupies. The work is structured around those requirements.
+
+The contributions are as follows. A domain classifier for Cityscapes and GTA5 is trained and
+characterised, including the extent to which its decision is redundant across visual cues.
+Three attribution methods are validated against two independent criteria, and one is excluded
+on the basis of a criterion fixed before the results were known. A control experiment
+identifies and removes a confound in the standard insertion and deletion protocol that would
+otherwise have made the faithfulness comparison uninterpretable. A spatial and a semantic
+domain gap score are computed under the resulting configuration, together with their
+sensitivity to the attribution layer, to the attribution method, to the ego-vehicle region of
+Cityscapes, and to model training randomness. Finally the scores are placed alongside FID,
+MMD and the divergence proxy in order to state precisely what the attribution-based analysis
+adds and what it does not.
+
+The main result is a qualified answer. The semantic decomposition is reproducible and
+separates genuine attention preference from class area, but the scalar score is conditional
+on the analysis configuration and on the training seed, and is therefore reported as such
+rather than as a dataset distance.
+
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Domain adaptation theory}
+
+Ben-David et al.\ \cite{ben-david2010domain} show that the error of a hypothesis on a target
+domain is bounded by its source error plus a term proportional to the $\mathcal{H}$-divergence
+$d_{\mathcal{H}}(\mathcal{D}_S, \mathcal{D}_T)$ between the two distributions. Because that
+divergence can be estimated by the accuracy of a classifier trained to distinguish samples of
+the two domains, a domain discriminator is a theoretically motivated measure of distributional
+difference. Domain-Adversarial Neural Networks \cite{ganin2016dann} use the same bound in the
+opposite direction, training a feature extractor so that the discriminator fails and the gap
+shrinks. The present work uses the discriminator to measure rather than to minimise, and is
+concerned with what the discriminator looks at. Gulrajani and Lopez-Paz
+\cite{gulrajani2021domainbed} note that reported progress in domain generalisation is
+sensitive to evaluation protocol, which is one reason the sensitivity analyses in
+Section~\ref{sec:results_sensitivity} are reported alongside the scores themselves rather
+than as an appendix.
+
+\subsection{Datasets and distribution metrics}
+
+GTA5 \cite{richter2016playing} provides game-rendered street scenes with automatically
+generated pixel-level labels, using the same label identifiers as Cityscapes
+\cite{cordts2016cityscapes}, which supplies 5{,}000 finely annotated real images. The shared
+label convention is what makes a direct per-class comparison possible; the DAFormer protocol
+\cite{hoyer2022daformer} uses the same correspondence for segmentation adaptation. SYNTHIA
+\cite{ros2016synthia} is a second synthetic driving dataset commonly used for cross-dataset
+validation; it was not available in this project and the scope of the conclusions is limited
+accordingly.
+
+FID \cite{heusel2017fid} fits Gaussians to Inception features of two image sets and reports
+the Fréchet distance between them; KID \cite{binkowski2018kid} replaces this with an unbiased
+kernel statistic. Both are established measures of distributional difference and both are
+deliberately agnostic to image content, which is the property this work tries to complement.
+
+\subsection{Explainable AI and the reliability of attribution}
+
+Grad-CAM \cite{selvaraju2017gradcam} weights the feature maps of a convolutional layer by the
+spatially averaged gradient of a target score and produces a coarse, class-discriminative
+heat map. Integrated Gradients \cite{sundararajan2017integrated} accumulates gradients along a
+straight path from a baseline input and satisfies a completeness property that can be checked
+numerically. ScoreCAM \cite{wang2020scorecam} avoids gradients altogether by using each
+upsampled activation channel as a mask and weighting it by the score increase the masked
+input produces.
+
+Attribution maps look plausible far more often than they are trustworthy. Adebayo et al.\
+\cite{adebayo2018sanity} showed that several widely used saliency methods remain strongly
+correlated with their original output after the model's parameters have been randomised,
+which means the map is largely determined by image structure rather than by anything the
+model learned. Their cascading randomisation test is used here as a necessary condition.
+Petsiuk et al.\ \cite{petsiuk2018rise} introduced insertion and deletion curves, which
+measure whether progressively revealing or removing the most highly attributed pixels moves
+the model's score as the attribution claims it should. The two criteria are complementary:
+the first asks whether a map depends on the model, the second whether it describes the
+decision.
+
+A separate line of work motivates the semantic part of this project. Torralba and Efros
+\cite{torralba2011datasetbias} demonstrated that classifiers can recognise which dataset an
+image came from, which is precisely the task used here. Lapuschkin et al.\
+\cite{lapuschkin2019cleverhans} used attribution to expose classifiers that had learned
+dataset-specific artefacts rather than the intended concept, and Geirhos et al.\
+\cite{geirhos2020shortcut} generalised this as shortcut learning. Anders et al.\
+\cite{anders2022cleverhans} propose methods for quantifying and suppressing such behaviour.
+Because every Cityscapes image contains the same car bonnet, this project treats the
+ego-vehicle region explicitly as a candidate shortcut rather than assuming it is harmless.
+
+\section{Datasets}
+\label{sec:datasets}
+
+\subsection{Cityscapes}
+
+Cityscapes \cite{cordts2016cityscapes} contains 5{,}000 annotated images recorded from a
+vehicle in 50 European cities at a resolution of $2048 \times 1024$, with \texttt{gtFine}
+label masks covering 19 evaluation classes plus an explicit ego-vehicle class. All images used
+here come from the training and validation splits; the official test split withholds its
+annotations, so those images cannot be used for the semantic analysis.
+
+Every Cityscapes frame contains the bonnet of the recording vehicle at the bottom of the
+image. Since the whole dataset was recorded from one car, this is a constant, dataset-specific
+structure of exactly the kind that has previously been shown to mislead classifiers
+\cite{lapuschkin2019cleverhans}, and it is analysed separately in
+Section~\ref{sec:results_bonnet}.
+
+\subsection{GTA5}
+
+GTA5 \cite{richter2016playing} consists of frames captured from a commercial game engine with
+labels generated automatically from the rendering pipeline. The 2{,}500 frames available in
+this project carry label images whose integer values follow the Cityscapes convention, so the
+two datasets can be compared class by class without an intermediate mapping. GTA5 frames also
+contain an ego vehicle, though not in every frame and with a different shape and size from
+the Cityscapes one, which turns out to matter for how the bonnet condition must be defined.
+
+\subsection{Preprocessing}
+
+Both datasets are processed identically. The short side of the image is resized to 224 pixels
+with the aspect ratio preserved, and a $224 \times 224$ region is then cropped, centred for
+evaluation and horizontally offset at random during training. Normalisation uses the ImageNet
+channel statistics. The resulting crop covers the central 50\,\% of the width and the full
+height of a Cityscapes frame, and the central 55\,\% of a GTA5 frame.
+
+The full height is retained deliberately. An earlier version of this pipeline used a square
+centre crop of the original image, which removed the ego vehicle entirely and therefore made
+it impossible to ask whether the classifier relied on it. Label masks are resampled with
+nearest-neighbour interpolation so that no interpolated class values are introduced, and the
+alignment between a mask and its image was verified numerically rather than by eye.
+
+\section{Methodology}
+\label{sec:methodology}
+
+The study proceeds in four steps, each answering a question raised by the previous one. A
+domain classifier is trained and characterised, because without a classifier that separates
+the domains there is nothing to explain. Attribution methods are then validated and one
+configuration is selected, because an attribution map is only evidence about the model if it
+can be shown to depend on the model and to describe its decision. Two domain gap scores are
+then computed from the selected configuration. Finally the scores are tested for sensitivity
+to the choices made along the way, and compared against conventional distribution metrics.
+
+\subsection{Domain classifier}
+
+The classifier is a ResNet18 pretrained on ImageNet, with the classification head replaced by
+
+\begin{equation}
+  f(x) = \mathrm{Linear}(512 \to 1) \circ \mathrm{ReLU} \circ \mathrm{Linear}(512 \to 512)
+         \circ \mathrm{Dropout}(0.3) \circ \phi(x),
+\end{equation}
+
+where $\phi$ is the global average pooled backbone. The single output logit is positive for
+synthetic images. Training minimises binary cross-entropy with AdamW and a cosine learning
+rate schedule.
+
+Because the analysis that follows is entirely conditional on this model, its behaviour is
+characterised beyond accuracy. Two properties matter. The first is whether the decision rests
+on a single trivial cue, which is examined by fitting a logistic regression on six global
+colour statistics and by measuring the correlation between the model's logit and those
+statistics within each domain separately, where the domain label cannot induce a spurious
+correlation. The second is how much of the input the decision actually needs, which is
+examined by ablating one property of the image at a time and re-measuring accuracy.
+
+\subsection{Attribution and target convention}
+
+Attribution maps are computed from the frozen classifier and upsampled bilinearly to
+$224 \times 224$, then divided by their maximum. The target score is sign-corrected by the
+\emph{true} label,
+\begin{equation}
+  s(x) = \begin{cases} +z(x) & \text{synthetic} \\ -z(x) & \text{real,}\end{cases}
+\end{equation}
+so that every map answers the same question: which regions support the domain this image
+actually belongs to. Using the predicted class instead would make the quantity being explained
+depend on the model being correct, and would prevent errors from being analysed at all. In
+this project the two conventions coincide numerically, because the classifier makes no errors
+on the analysed sample, but the distinction matters for the definition.
+
+A single reference input is used wherever a method needs one. That reference is the zero
+tensor in normalised space, which corresponds to a flat image of the ImageNet mean colour. It
+is used as the Integrated Gradients baseline, as the ScoreCAM reference score, as the fill
+value in the insertion and deletion protocol, and in the occlusion probe, so that no
+comparison between methods is confounded by a differing notion of an empty input.
+
+\subsection{Validating and selecting the attribution method}
+
+Two independent criteria are applied, in a fixed order, and both were specified before any
+comparison was run.
+
+The first is the cascading parameter randomisation test of Adebayo et al.\
+\cite{adebayo2018sanity}. The model's layers are randomised progressively from the output
+towards the input, and the attribution map is recomputed at each stage. If a map still
+correlates with the original after every learned parameter has been destroyed, it is not
+reporting what the model learned. The acceptance criterion is a mean Spearman correlation
+below $0.3$ in absolute value at the final stage, in both domains.
+
+The second is the insertion and deletion protocol of Petsiuk et al.\ \cite{petsiuk2018rise}.
+Pixels are ranked by attribution and then revealed one group at a time starting from the
+reference input, or replaced by the reference starting from the original image. Each curve is
+summarised by its area, with a higher insertion area and a lower deletion area indicating a
+ranking that better matches the model's behaviour. The two directions are reported separately;
+no combined score is defined, since there is no principled weighting between them.
+
+Passing the randomisation test is necessary but not sufficient, so the selection rule fixed in
+advance was that insertion and deletion would be the deciding evidence between methods that
+both pass.
+
+\subsection{A control for the deletion protocol}
+
+The deletion comparison produced a result that could not be taken at face value: on synthetic
+images a random pixel ordering outperformed both attribution methods on every image. Before
+this could be interpreted as a failure of the attributions, an alternative explanation had to
+be excluded. A random ranking removes pixels scattered across the whole frame, whereas a
+class activation map removes one compact region. If the classifier's evidence is spatially
+redundant, a scattered attack degrades every part of the image simultaneously and will win
+regardless of how faithful the attribution is.
+
+To test this, a second random baseline was constructed whose removed set is spatially compact.
+Starting from a uniformly random pixel, the region grows by repeatedly absorbing a uniformly
+random pixel from its own boundary, following the Eden growth model \cite{eden1961growth}. Every prefix of the
+resulting order is a single connected region, so the removed set is one growing blob at every
+step, while the ordering remains completely independent of the model. Two alternative
+definitions were considered and rejected before anything was run: deleting whole tiles in
+random order leaves the accumulated removed set scattered across the frame and therefore does
+not test the claim, and breadth-first growth produces a fixed diamond whose only random
+element is its centre.
+
+\subsection{Spatial domain gap score}
+\label{sec:method_spatial}
+
+The spatial score summarises how the distribution of attribution over the image frame differs
+between domains. For each image, nine statistics are computed from the map: the mean value in
+each of the four quadrants, the ratio between the mean over the central $112 \times 112$
+region and the mean over the surrounding border, the Shannon entropy of the row-sum and of the
+column-sum profiles, the Gini coefficient of the map values, and the ratio of mean attribution
+on Sobel edges to the mean over the whole image.
+
+For each statistic $m$ the difference between domains is expressed as an effect size,
+\begin{equation}
+  d_m = \frac{|\mu_{r,m} - \mu_{s,m}|}{\sigma_{\text{pooled},m}},
+  \qquad
+  \sigma_{\text{pooled},m} = \sqrt{\frac{(n_r-1)\sigma_{r,m}^2 + (n_s-1)\sigma_{s,m}^2}{n_r+n_s-2}},
+\end{equation}
+and the spatial score is the mean over the nine statistics,
+\begin{equation}
+  \mathrm{DGS}_{\text{cohen}} = \frac{1}{9}\sum_m d_m .
+\end{equation}
+Cohen's conventions \cite{cohen1988power} for interpreting $d$ are used only as a rough
+scale, and the limitations of averaging nine statistics that are not independent are examined
+in Section~\ref{sec:discussion}.
+
+\subsection{Semantic domain gap score}
+\label{sec:method_semantic}
+
+The semantic score asks a different question: not where in the frame the attribution differs,
+but on which objects. For every image and every semantic class $c$ present in it, four
+quantities are computed from the attribution map $A$ and the class mask:
+
+\begin{align}
+  \mathrm{support}_c &= \frac{|c|}{HW}, &
+  \mathrm{mass}_c &= \frac{\sum_{p \in c} A_p}{\sum_p A_p}, \\
+  \overline{A}_c &= \frac{1}{|c|}\sum_{p \in c} A_p, &
+  \mathrm{enrichment}_c &= \frac{\overline{A}_c}{\overline{A}} .
+\end{align}
+
+The distinction between these matters and is the central methodological point of the semantic
+analysis. The attribution mass on a class rises simply because the class is large: road covers
+much of a driving scene and will collect mass whatever the model does. Enrichment divides that
+out. It exceeds one only when a class receives more attribution than its area alone would
+give, and it is therefore the quantity that separates an attribution preference from a
+difference in class prevalence. It is also insensitive to the overall concentration of a map,
+which differs systematically between the domains. Enrichment is used as the primary per-class
+quantity, with support, mass and mean attribution reported alongside it.
+
+Two thresholds were fixed before the analysis. A class counts as present in an image if it
+covers at least 50 pixels, one thousandth of the crop, below which a per-class mean rests on a
+handful of pixels. A class is reported only if it is present in at least 25 of the 100 images
+in both domains. Classes below that threshold are computed and stored but are not interpreted.
+Per class, the signed gap $\mu_r - \mu_s$ and the effect size $|d|$ are reported with a
+percentile bootstrap interval over images, and the semantic score is the mean $|d|$ over the
+reported classes.
+
+\subsection{Treatment of the ego vehicle}
+\label{sec:method_bonnet}
+
+The Cityscapes bonnet is a constant artefact of the recording vehicle and could in principle
+account for the entire measured gap. It is handled in two ways rather than one. In the spatial
+analysis, every score is computed twice, once over the full frame and once with the
+ego-vehicle region excluded from the support of all nine statistics. In the semantic analysis
+the ego vehicle simply appears as one class among the others, so the same area-versus-density
+distinction applies to it.
+
+The region is defined objectively as the pixels labelled with the ego-vehicle class rather
+than by a hand-drawn box. GTA5 images carry the same label, and applying the mask in only one
+domain would leave the synthetic ego vehicle in the analysis while removing the real one and
+would measure the two domains on different supports. The mask is therefore applied per image
+in both domains. Attribution maps are not renormalised after masking, so the two conditions
+differ only in which pixels are counted.
+
+\subsection{Robustness and conventional baselines}
+
+Every score above is conditional on choices: an attribution method, a layer, a bonnet
+condition and one trained model. The first three are varied factorially, giving eight spatial
+scores. The fourth is addressed by training three additional classifiers that differ from the
+original only in their random seed, with the data splits, the sample and the entire analysis
+configuration held fixed, and repeating the full analysis on each. Recomputing attributions on
+one checkpoint would not test training randomness; these are independently trained models.
+
+For context, three conventional measures are computed on the same images. MMD with an RBF
+kernel and a median-heuristic bandwidth, with a permutation test, is computed on 512-dimensional
+features of a frozen ImageNet ResNet18; the domain classifier's own features are deliberately
+not used, since it was trained to separate exactly these two sets. FID \cite{heusel2017fid} is
+computed properly, on 2048-dimensional InceptionV3 pool3 activations, at three sample sizes,
+because the covariance it estimates has rank at most $n-1$ and the estimate is badly biased at
+small $n$. The divergence proxy $2\,\mathrm{acc}-1$ of Ben-David et al.\
+\cite{ben-david2010domain} is reported from the classifier's hold-out accuracy.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+The classifier is trained on 800 images per domain, with 100 per domain for validation and 100
+for testing, balanced exactly. Training runs for 30 epochs with a batch size of 32, a learning
+rate of $10^{-4}$ for the head and $10^{-5}$ for the backbone, weight decay $10^{-4}$, gradient
+clipping at 1.0 and cosine annealing to $10^{-6}$. Augmentation is limited to horizontal
+flipping, mild brightness, contrast and saturation jitter of $\pm 10\,\%$, and an occasional
+small Gaussian blur. Geometric augmentations were removed because they pad with a constant
+value and thereby introduce a border artefact that differs between the datasets.
+
+All attribution work uses a fixed sample of 100 real and 100 synthetic images drawn with a
+recorded seed, stored in a manifest whose hash is pinned. The same 200 images are used for
+every experiment in Sections~\ref{sec:results_spatial} to \ref{sec:results_seeds}, so that no
+comparison is affected by a change of sample. The classifier checkpoint is likewise pinned by
+hash. A separate hold-out of 600 images, disjoint from every split, is used to check
+generalisation.
+
+The insertion and deletion protocol uses 224 steps of 224 pixels, which is exactly the
+$224 \times 224 = 50176$ pixels of the crop, so every pixel is perturbed exactly once and no
+remainder is left unperturbed. Ties in the attribution ranking are broken by a seeded
+permutation applied before a stable sort, so that equal values do not resolve into raster
+order and bias the ranking towards the top-left of the image.
+
+Experiments were run on CPU with PyTorch 2.8. Determinism was enforced by disabling
+cuDNN autotuning and TF32, and the numerical policy is recorded with each result. The
+insertion and deletion experiment takes approximately 68 minutes for 200 images and three
+methods; all other analyses take minutes.
+
+Because the analysis depends on many interacting choices, every experiment writes its
+per-image values, not only aggregates, together with a configuration fingerprint and the
+relevant hashes. All aggregate values reported below were recomputed from those per-image
+files as a check, and the reproductions agree to within floating-point tolerance.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Domain separability and what the classifier uses}
+\label{sec:results_classifier}
+
+The classifier separates the two datasets completely. It reaches an accuracy of 1.0000 on the
+200-image test split with a loss of $5.70 \times 10^{-6}$, and 1.0000 on the 600-image
+hold-out that appears in no split, giving a generalisation gap of zero. The mean absolute
+logit on the test split is 13.39, so the decisions are not marginal
+(Table~\ref{tab:classifier}, Figure~\ref{fig:classifier}).
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    & Test (200) & Hold-out (600) \\
+    \midrule
+    Accuracy & 1.0000 & 1.0000 \\
+    Loss & $5.70\times10^{-6}$ & $2.98\times10^{-5}$ \\
+    Confusion matrix & $[[100,0],[0,100]]$ & --- \\
+    Mean $|z|$ & 13.39 & --- \\
+    \bottomrule
+  \end{tabular}
+  \caption[Domain classifier performance]{Domain classifier performance. The hold-out images occur in no training,
+           validation or test split.}
+  \label{tab:classifier}
+\end{table}
+
+Perfect accuracy raises the question of whether the task is trivial, and the answer is that it
+largely is. A logistic regression on six global colour statistics alone reaches 0.975 test
+accuracy. The network is not merely reproducing that cue --- within either domain separately,
+where the label cannot induce a spurious correlation, the largest correlation between the
+logit and any of those statistics is $|r| = 0.149$ --- but the domains are clearly separable
+by very simple means.
+
+The ablations in Table~\ref{tab:ablations} make the same point differently and matter for how
+the attribution results may be read. Removing colour entirely, standardising each channel,
+removing low frequencies, or reducing the image to a $32\times32$ thumbnail all leave accuracy
+at 1.0000. Only destroying texture with an untruncated Gaussian blur of $\sigma = 16$ brings
+the classifier down, to 0.590.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Input transformation & Accuracy & Mean $|z|$ \\
+    \midrule
+    none & 1.0000 & 13.39 \\
+    grayscale & 1.0000 & 9.63 \\
+    per-channel standardisation & 1.0000 & 10.07 \\
+    high-pass & 1.0000 & 9.89 \\
+    downsample to $32\times32$ & 1.0000 & 9.01 \\
+    blur $\sigma=8$ & 0.9950 & 6.09 \\
+    blur $\sigma=16$ & \textbf{0.5900} & 2.95 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Domain-cue ablation results]{Ablation of the test split. The evidence is redundant across cues: only removing
+           texture at a large scale defeats the classifier.}
+  \label{tab:ablations}
+\end{table}
+
+The evidence the classifier uses is therefore redundant. This does not invalidate the
+attribution analysis, but it constrains its interpretation throughout: an attribution map
+shows where the model did look, not where it had to look, and no result below should be read
+as identifying a necessary cause.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{classifier_v2_validation.png}
+  \caption[Domain classifier training and evaluation]{Classifier training and evaluation: loss and accuracy per epoch, the realised
+           learning rate, and the distribution of test logits by domain.}
+  \label{fig:classifier}
+\end{figure}
+
+\subsection{Validation and selection of the attribution method}
+\label{sec:results_xai}
+
+Table~\ref{tab:sanity} reports the cascading randomisation test over 100 images per domain.
+Grad-CAM at \texttt{layer3} passes with a large margin and produces no degenerate maps.
+ScoreCAM at \texttt{layer4} also passes, but less comfortably: a third of its maps collapse to
+a constant at the final randomisation stage, and excluding those the correlation rises to
+$0.239$, close to the threshold. Integrated Gradients fails clearly, retaining a correlation
+of about $0.43$ in both domains after every learned parameter has been randomised.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{llccl}
+    \toprule
+    Method & Layer & $\rho$ real & $\rho$ synthetic & Outcome \\
+    \midrule
+    Grad-CAM & \texttt{layer3} & $-0.077$ & $-0.074$ & pass, 0 degenerate maps \\
+    ScoreCAM & \texttt{layer4} & $+0.158$ & $+0.032$ & pass, 34/100 degenerate \\
+    Integrated Gradients & --- & $+0.424$ & $+0.434$ & \textbf{fail, excluded} \\
+    \bottomrule
+  \end{tabular}
+  \caption[Attribution sanity-check results]{Cascading parameter randomisation \cite{adebayo2018sanity}, mean Spearman
+           correlation with the original map after full randomisation, $N=100$ per domain.
+           Criterion $|\rho| < 0.3$, fixed before the run.}
+  \label{tab:sanity}
+\end{table}
+
+The failure of Integrated Gradients means its maps remain substantially determined by the
+input and the architecture rather than by what this model learned, and it was therefore
+excluded from all downstream analysis. This is a statement about this model and this test, not
+a general judgement on the method: the implementation satisfies the completeness property and
+produces no degenerate or non-finite maps.
+
+The insertion and deletion evaluation over 100 images per domain produced a result that could
+not be read directly. On synthetic images both attribution methods lost to a random ordering
+on the deletion metric, on every single image. The control described in
+Section~\ref{sec:method_spatial} resolves this. Table~\ref{tab:control} shows that replacing
+the scattered random baseline with a spatially compact one moves the random deletion area from
+$-1.21$ to $+7.84$, a shift of $9.05$ that is larger than the entire difference between the
+two attribution methods. Against the spatially matched baseline, Grad-CAM deletes better on
+100\,\% of images and ScoreCAM on 90\,\%.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Pixel ordering & Deletion area (score) & Deletion area (probability) \\
+    \midrule
+    scattered random & $-1.21$ & $0.355$ \\
+    Grad-CAM & $2.20$ & $0.576$ \\
+    ScoreCAM & $4.01$ & $0.775$ \\
+    contiguous random & $7.84$ & $0.891$ \\
+    \bottomrule
+  \end{tabular}
+  \caption[Contiguous-random deletion control]{Deletion on 50 synthetic images; lower is better. The two random orderings differ
+           only in the spatial layout of the removed pixels, yet lie at opposite ends of the
+           range.}
+  \label{tab:control}
+\end{table}
+
+The explanation is that on this classifier the deletion area measures the spatial dispersion
+of the removed set more than it measures attribution quality. A further measurement supports
+this. All four orderings drive the class score below the score of the reference image itself
+($-2.73$), which a process that only removes evidence cannot do; the perturbation is adding a
+cue rather than merely deleting one. The magnitude tracks dispersion exactly: scattered random
+falls below the reference on 100\,\% of images, Grad-CAM on 94\,\%, ScoreCAM on 80\,\% and the
+contiguous baseline on 30\,\%. Figure~\ref{fig:control} summarises the control, and
+Figure~\ref{fig:contiguous_examples} shows what the two perturbations look like on individual
+images.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_contiguous_control.png}
+  \caption[Contiguous-random perturbation control]{The contiguous-random control on synthetic images. The two random baselines differ
+           only in whether the removed pixels are scattered or form one growing region.}
+  \label{fig:control}
+\end{figure}
+
+With the confound removed, the head-to-head comparison discriminates. Grad-CAM wins three of
+the four paired insertion and deletion comparisons on the pre-declared score metric, taking
+real insertion on 95\,\% of images and synthetic deletion on 90\,\%, while ScoreCAM wins
+synthetic insertion on 97\,\%. ScoreCAM is retained as supporting evidence throughout; the quality of its attribution set is
+documented in Figures~\ref{fig:scorecam_qa} and~\ref{fig:scorecam_agg}. Combined with the wider randomisation margin and the absence of
+degenerate maps, Grad-CAM was fixed as the primary method. Figure~\ref{fig:insdel} shows
+the curves; the paired per-image evidence behind the comparison is in
+Figure~\ref{fig:insdel_paired}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_insdel_curves.png}
+  \caption[Insertion and deletion curves]{Insertion and deletion curves, $N=100$ per domain. The real-domain panels are
+           compressed because the reference image is itself classified as real, which limits
+           how far the score can fall.}
+  \label{fig:insdel}
+\end{figure}
+
+The layer was fixed as \texttt{layer3} on two grounds that do not depend on the resulting
+score. It is the only configuration for which both the randomisation and the faithfulness
+evidence were obtained, and its native resolution of $14 \times 14$ corresponds to 16 pixels
+per cell, whereas \texttt{layer4} at $7 \times 7$ gives 32 pixels per cell and cannot resolve
+classes such as poles, which occupy about 1\,\% of the frame. It is worth noting that this
+configuration yields the \emph{smallest} spatial score of the four that were computed, so the
+choice does not favour a stronger result.
+
+\subsection{Spatial domain gap score}
+\label{sec:results_spatial}
+
+Under the primary configuration the spatial score is $0.502$ with the ego vehicle included and
+$0.588$ with it excluded, a medium effect on Cohen's scale. Table~\ref{tab:phasej} gives all
+eight conditions.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{llcc}
+    \toprule
+    Method & Layer & Ego vehicle included & Ego vehicle excluded \\
+    \midrule
+    Grad-CAM & \texttt{layer3} & \textbf{0.5021} & \textbf{0.5882} \\
+    Grad-CAM & \texttt{layer4} & 1.8575 & 1.8249 \\
+    ScoreCAM & \texttt{layer3} & 0.8784 & 0.7436 \\
+    ScoreCAM & \texttt{layer4} & 1.6658 & 1.6364 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Spatial domain gap across configurations]{Spatial domain gap score, $\mathrm{DGS}_{\text{cohen}}$, over the same 100 real and
+           100 synthetic images in every cell. The primary configuration is in bold.}
+  \label{tab:phasej}
+\end{table}
+
+Every condition gives a medium or large effect and every bootstrap interval excludes zero, so
+a spatial difference is present under any of these choices. The magnitude, however, ranges
+over a factor of 3.7, which is examined in Section~\ref{sec:results_sensitivity}.
+
+The direction of the underlying statistics is only partly stable. Across the eight conditions,
+four of the nine statistics keep the same sign throughout: attribution is more concentrated in
+the upper half of the frame for real images, both entropy measures are higher for real images,
+and edge attention is higher for real images. The remaining five, including the Gini
+coefficient and the centre-border ratio, reverse between configurations. Since the score uses
+absolute effect sizes, this instability is invisible in the scalar and is reported separately
+in Figure~\ref{fig:phasej}. The aggregate maps the score is computed from are shown in
+Figure~\ref{fig:phasej_maps}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_phase_j_dgs.png}
+  \caption[Spatial domain gap across analysis conditions]{Spatial score across all eight conditions, the magnitude of each sensitivity axis,
+           the per-statistic effect sizes the score averages, and the direction of each
+           statistic. Asterisks mark statistics whose direction is not stable.}
+  \label{fig:phasej}
+\end{figure}
+
+\subsection{Semantic domain gap score}
+\label{sec:results_semantic}
+
+Twelve of the twenty candidate classes met the support threshold in both domains. The semantic
+score over those classes is $1.023$. Table~\ref{tab:semantic} gives the per-class result,
+ordered by the size of the density effect, and includes the class area effect beside it so
+that the two can be compared directly.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    Class & Area \% real & Area \% synth & Area $|d|$ & Enrichment gap & Density $|d|$ \\
+    \midrule
+    traffic light & 0.45 & 0.25 & 0.74 & $+0.834$ & \textbf{2.73} \\
+    vegetation & 16.25 & 6.12 & 1.20 & $+0.606$ & 1.66 \\
+    pole & 1.07 & 1.13 & \textbf{0.07} & $+0.485$ & \textbf{1.52} \\
+    building & 17.34 & 8.14 & 0.92 & $+0.419$ & 1.08 \\
+    person & 2.03 & 0.34 & 0.70 & $+0.524$ & 1.03 \\
+    fence & 1.46 & 0.83 & 0.33 & $+0.392$ & 0.88 \\
+    road & 38.00 & 41.23 & 0.49 & $-0.190$ & 0.79 \\
+    sky & 7.16 & 20.18 & 1.78 & $-0.257$ & 0.66 \\
+    terrain & 1.02 & 2.72 & 0.54 & $+0.305$ & 0.59 \\
+    car & 5.08 & 2.59 & 0.53 & $+0.322$ & 0.55 \\
+    ego vehicle & 6.82 & 12.48 & \textbf{2.30} & $+0.246$ & \textbf{0.39} \\
+    sidewalk & 3.24 & 2.27 & 0.37 & $-0.211$ & 0.39 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Per-class semantic domain gap results]{Per-class results under the primary configuration. A positive enrichment gap means
+           the real domain gives that class more attribution per pixel. Every bootstrap
+           interval excludes zero. Eight further classes fell below the support threshold and
+           are not interpreted.}
+  \label{tab:semantic}
+\end{table}
+
+Real images give more attribution per pixel to traffic lights, vegetation, poles, buildings
+and people; synthetic images give more to road and sky. The clearest individual result is the
+pole class. Poles occupy essentially the same fraction of the frame in both datasets, an area
+effect of $0.07$, yet differ substantially in attribution density, an effect of $1.52$. That
+difference cannot be a consequence of class size.
+
+The ego vehicle is the mirror image, and is discussed in Section~\ref{sec:results_bonnet}.
+
+Across all twelve classes the area effect and the density effect are essentially uncorrelated,
+$r = -0.179$, which is the general form of the same argument: the semantic score is not a
+restatement of how much of each image every class occupies. Figure~\ref{fig:semantic}
+visualises this separation, and Figure~\ref{fig:semantic_examples} shows the leading class on
+individual images.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_semantic_dgs.png}
+  \caption[Semantic domain gap analysis]{Semantic results. Panel B separates classes that differ in area from classes that
+           differ in attribution density; pole sits in the upper left, ego vehicle in the
+           lower right.}
+  \label{fig:semantic}
+\end{figure}
+
+\subsection{The ego vehicle}
+\label{sec:results_bonnet}
+
+The Cityscapes bonnet occupies 6.8\,\% of the crop and attracts about 1.94 times the
+attribution its area alone would justify at \texttt{layer3}, so it is a real component of the
+explanation. It is not, however, load-bearing. Occluding the bottom 56 rows, which removes the
+bonnet entirely, leaves test accuracy at 1.0000 with the mean absolute logit falling from
+13.39 to 9.38.
+
+The two domain gap analyses agree on this independently. Excluding the ego-vehicle region
+changes the spatial score by 1.8\,\% at \texttt{layer4} and by at most 17\,\% at
+\texttt{layer3}, and never reverses it. In the semantic analysis the ego vehicle shows the
+largest area effect of any class, $2.30$, and one of the smallest density effects, $0.39$: the
+two datasets differ in how much of the frame their ego vehicles occupy, not in how much
+attention each ego-vehicle pixel receives. The measured gap is therefore not an artefact of
+the recording rig.
+
+\subsection{Sensitivity to method, layer and model}
+\label{sec:results_sensitivity}
+
+The three analysis choices do not matter equally. Averaged over the conditions in which each
+can be isolated, changing the attribution layer moves the spatial score by 1.068, changing the
+method by 0.228, and changing the ego-vehicle condition by 0.071
+(Table~\ref{tab:sensitivity}). The layer is by a wide margin
+the most consequential choice, and there is an interaction: Grad-CAM reports a lower score than
+ScoreCAM at \texttt{layer3} but a higher one at \texttt{layer4}, so even the sign of the method
+difference depends on the layer. Carrying forward the pairing used in the faithfulness
+evaluation, Grad-CAM at \texttt{layer3} against ScoreCAM at \texttt{layer4}, would have
+confounded these two axes.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    Axis & Mean $|\Delta|$ & Range & Largest ratio \\
+    \midrule
+    Layer (\texttt{layer3} vs \texttt{layer4}) & \textbf{1.068} & 0.787--1.356 & $3.70\times$ \\
+    Method (Grad-CAM vs ScoreCAM) & 0.228 & 0.156--0.376 & $1.75\times$ \\
+    Ego vehicle (included vs excluded) & 0.071 & 0.030--0.135 & $1.17\times$ \\
+    \bottomrule
+  \end{tabular}
+  \caption[Spatial DGS sensitivity analysis]{Sensitivity of the spatial score to each analysis choice.}
+  \label{tab:sensitivity}
+\end{table}
+
+\subsection{Stability across independently trained models}
+\label{sec:results_seeds}
+
+Four classifiers were trained that differ only in their random seed. All four reach an accuracy
+of 1.0000, and all four were analysed with the identical sample and configuration.
+
+The scalar spatial score is not stable. It ranges from 0.284 to 0.770, a coefficient of
+variation of 38\,\%, and one seed falls below the conventional boundary between a small and a
+medium effect. The effect-size label attached to the score therefore depends on which model
+was trained. The semantic score varies less, from 0.609 to 1.023, but still by 28\,\%.
+
+The qualitative picture is considerably more stable than either number. Seven of the nine
+spatial statistics keep their direction across all four models, eleven of the twelve semantic
+classes keep theirs, and all four models produce the same three leading classes: traffic light,
+vegetation and pole. The one class whose direction flips is the ego vehicle, which is
+consistent with its being an area effect rather than an attention preference.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_seed_robustness.png}
+  \caption[Seed robustness of domain gap measures]{Four independently trained models. The scalar scores move substantially between
+           seeds; the direction of the individual statistics and the ordering of the semantic
+           classes do not.}
+  \label{fig:seeds}
+\end{figure}
+
+\subsection{Comparison with conventional metrics}
+\label{sec:results_baselines}
+
+Table~\ref{tab:baselines} reports the conventional measures on the same data.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    Measure & $n=100$ & $n=1000$ & $n=2500$ \\
+    \midrule
+    FID (InceptionV3 pool3, full frame) & 172.98 & 103.92 & \textbf{90.91} \\
+    FID (same, on the analysed crop) & 186.20 & 126.60 & 114.13 \\
+    MMD$^2$ (ResNet18 features, RBF) & \textbf{0.1528} & 0.1583 & --- \\
+    $\mathcal{H}$-divergence proxy $2\,\mathrm{acc}-1$ & \multicolumn{3}{c}{\textbf{1.0000} (saturated)} \\
+    \bottomrule
+  \end{tabular}
+  \caption[Conventional distribution measures]{Conventional distribution measures. The MMD permutation test gives $p = 0.0000$
+           over 5000 permutations.}
+  \label{tab:baselines}
+\end{table}
+
+All three confirm that the datasets differ, and the MMD permutation test does so with a
+p-value, which the domain gap scores defined here do not provide. Two observations qualify how
+the numbers should be used. First, FID is unreliable at the sample size at which the
+attribution analysis operates: it estimates a $2048 \times 2048$ covariance from at most $n-1$
+independent directions, and its value falls by 47\,\% between $n=100$ and $n=2500$, whereas
+MMD, which estimates no covariance, moves by 4\,\%. Second, the divergence proxy is saturated
+at its maximum, which is the concrete form of the limitation described in the introduction: a
+perfect discriminator can report only that the gap is at least as large as its ceiling.
+Figure~\ref{fig:baselines} places the measures side by side and summarises which question
+each can answer.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_baseline_vs_dgs.png}
+  \caption[Conventional baselines and XAI-based domain gap]{Conventional measures against the attribution-based scores. The middle panel is
+           deliberately not a numerical comparison: the quantities have different units and
+           different meanings.}
+  \label{fig:baselines}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Three claims that need separating}
+
+The research question conflates three things that the evidence supports to different degrees.
+
+That a domain gap exists is established without any attribution method. The classifier
+separates the datasets perfectly on 800 held-out images and across four independently trained
+models, MMD rejects the null hypothesis that the two feature distributions coincide, and FID
+is large. This claim is strong and does not depend on anything in Sections
+\ref{sec:results_spatial} onwards.
+
+That a numerical score can be computed from attributions is also established, in the sense that
+the construction is well defined, reproducible and traceable: every aggregate in this report
+was recomputed from per-image values. What is not established is that the score has a canonical
+value. The same construction applied to the same 200 images yields 0.502 or 1.858 depending on
+the layer, and 0.284 to 0.770 depending on which of four equally valid models is used. A number
+that moves by a factor of 3.7 with an analysis choice and by 38\,\% with a training seed cannot
+be reported as a dataset distance.
+
+That the decomposition is semantically meaningful is the genuinely explainability-specific
+claim, and it is the one this project supports most usefully. It rests on three observations
+that are not reducible to each other: every reported class has a bootstrap interval excluding
+zero; the area and density effects are uncorrelated across classes, so the result is not a
+restatement of class prevalence; and the class-level directions replicate across four
+independently trained models.
+
+\subsection{Why the area-versus-density distinction carries the argument}
+
+A per-class attribution comparison is easy to compute and easy to over-read. If a class covers
+more of the frame in one dataset, it will accumulate more attribution mass there whatever the
+model does, and a score built on mass fractions would report a difference that is really a
+difference in scene composition. Vegetation illustrates the problem: it covers 16.3\,\% of the
+average Cityscapes crop and 6.1\,\% of the average GTA5 crop, so its larger attribution mass in
+the real domain is unsurprising.
+
+Enrichment removes that confound by dividing the class mean by the image mean, and the pole
+class shows what remains once it is gone. Poles cover 1.07\,\% of the frame in Cityscapes and
+1.13\,\% in GTA5, a negligible difference, yet real-domain poles receive substantially more
+attribution per pixel, with an effect size of 1.52 that replicates across all four models and
+across all four method-layer configurations. Thin, high-frequency vertical structures are also
+where a rendering engine and a real camera differ most --- in aliasing, in edge sharpness and
+in how the object meets the sky --- so the result is consistent with the physical difference
+between the two imaging processes, though the present data cannot establish that connection
+directly.
+
+The ego vehicle gives the complementary case. It has the largest area difference of any class
+and one of the smallest density differences. Read through mass alone it would look like a
+major finding; read through enrichment it is a difference in how much of the frame the two
+recording setups occlude. That distinction is what allows the Clever Hans hypothesis
+\cite{lapuschkin2019cleverhans} to be rejected on evidence rather than asserted.
+
+\subsection{Why the scalar score is configuration-dependent}
+
+Two mechanisms contribute. The first is resolution. \texttt{layer4} maps are natively
+$7 \times 7$ and are far more diffuse for real images than for synthetic ones, with mean
+normalised intensities of 0.598 and 0.392 respectively. Five of the nine spatial statistics ---
+the four quadrant means and the Gini coefficient --- respond to that single global property,
+and because the score is an unweighted mean of nine statistics whose pairwise correlations
+reach 0.70 within that group, one underlying difference is counted five times. The larger
+\texttt{layer4} score is therefore partly an artefact of the metric set rather than a stronger
+signal.
+
+The second is that the spatial statistics summarise where attribution falls in the frame, and
+frame position is only loosely related to what the model is responding to. The semantic score
+does not use those statistics and is correspondingly more stable, though not fully stable.
+
+This has a practical consequence. A single spatial score should not be quoted without the
+configuration that produced it and without the seed spread, which is why
+Figure~\ref{fig:seeds} belongs beside any reported value rather than in an appendix.
+
+\subsection{What the attribution analysis adds to FID and MMD}
+
+The conventional measures and the attribution-based ones answer different questions and it
+would be a mistake to place them on a common scale. FID and MMD establish that the two
+distributions differ and, in the case of MMD, that the difference is not attributable to
+sampling. They do not indicate where in an image or on what content the difference lies, and
+they cannot, because they operate on a pooled feature representation with the spatial and
+semantic structure already discarded.
+
+The attribution analysis supplies exactly that missing information: that the model's evidence
+concentrates disproportionately on thin high-frequency structures in real images and on large
+homogeneous regions in synthetic ones, that this is not explained by class area, and that it is
+not an artefact of the recording vehicle. None of these statements can be derived from, or
+contradicted by, a distribution distance.
+
+The relationship is complementary rather than competitive, and the saturated divergence proxy
+makes the point sharply. A domain discriminator at 1.0000 accuracy reports that the gap is at
+least as large as the measure can express and nothing further. Where a discriminator saturates,
+its attributions still carry structure, and that structure is what this project measures.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+Several limitations bound how far these results can be taken, and they differ in kind. Some
+constrain the scope of the answer; only the first constrains its content.
+
+Attribution is not causal evidence. The ablations in Table~\ref{tab:ablations} show that this
+classifier retains perfect accuracy after colour, low frequencies, or all detail above
+$32\times32$ is removed, so its evidence is redundant. The correct reading of every semantic
+result is that the model attends more to a class, not that it requires that class. No
+intervention experiment was performed that could establish necessity.
+
+The scalar spatial score is sensitive to the training seed and to the attribution layer, as
+quantified above. This does not undermine the semantic findings, which replicate, but it does
+mean the project cannot deliver the single number that the phrase ``domain gap score'' might
+suggest.
+
+The two attribution methods agree only moderately at the level of individual images, with a
+mean Spearman correlation of 0.36 at \texttt{layer3}, and the class ranking is only partly
+stable across configurations: nine of twelve class directions hold across all four method-layer
+combinations, but the leading classes differ. That two partly disagreeing instruments reach the
+same qualitative conclusion is reassuring, but it caps how strongly the ranking can be stated.
+
+The train, validation and test split is image-level rather than by scene or sequence, which
+had been the intention. Forty-four of the 100 real test images share a recording sequence with
+a training image. The effect was measured rather than assumed: accuracy is 1.0000 on both the
+affected and the unaffected subsets, and on the hold-out the unaffected subset is in fact
+marginally more confident, so the leakage does not account for the classifier's performance.
+It also cannot affect the domain gap scores, which compare two domains on a fixed sample and
+make no generalisation claim. The design limitation nevertheless stands and would need to be
+corrected before any claim about generalisation to unseen scenes.
+
+Eight semantic classes, including traffic sign and truck, appeared in too few images of one
+domain to meet the pre-declared support threshold and are not interpreted. Their exclusion is
+itself informative about how differently the two datasets are composed, but no attribution
+conclusion is drawn from them.
+
+Finally, the study covers one pair of datasets. No second synthetic domain such as SYNTHIA
+\cite{ros2016synthia} was evaluated, so nothing here establishes that the same classes would
+dominate for a differently rendered dataset. The conclusions are specific to
+Cityscapes and GTA5.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This project asked whether explainable AI can be used to compute a semantically meaningful
+domain gap score between real and synthetic image datasets. The answer supported by the
+evidence is a qualified yes: attribution can be turned into a class-resolved measurement of
+the difference between two datasets, and that measurement is reproducible and interpretable,
+but it does not yield a single configuration-independent number.
+
+A ResNet18 domain classifier separates Cityscapes from GTA5 with an accuracy of 1.0000 on 800
+held-out images and across four independently trained models. Of three attribution methods,
+Integrated Gradients failed a parameter-randomisation criterion fixed in advance and was
+excluded, while Grad-CAM passed with a wide margin and was confirmed as faithful against a
+spatially matched random baseline --- a control that proved necessary, since the standard
+random baseline confounds attribution quality with the spatial dispersion of the perturbation.
+
+Under the resulting configuration the semantic score is 1.023 over twelve classes. Real images
+receive more attribution per pixel on traffic lights, vegetation and poles, and synthetic
+images on road and sky. The pole result is the clearest: identical class area in both datasets,
+an attribution density effect of 1.52, replicated across four models and four analysis
+configurations. The ego vehicle behaves in the opposite way, differing in area but not in
+density, which rules out the recording rig as the source of the measured gap. The spatial
+score, by contrast, ranges from 0.284 to 0.770 across the four models and by a factor of 3.7
+across attribution layers, and is reported as configuration-conditional rather than as a
+dataset distance.
+
+The contribution relative to conventional metrics is therefore not a better number. FID, MMD
+and the divergence proxy establish that the datasets differ, and the proxy saturates while
+doing so; the attribution analysis identifies which semantic structures that difference is
+associated with, and distinguishes a genuine difference in model attention from a difference
+in scene composition.
+
+Three directions follow naturally. A second synthetic dataset would show whether the leading
+classes are a property of GTA5's renderer or of synthetic imagery more generally. An
+intervention experiment, editing the implicated structures rather than observing attribution on
+them, would test necessity and move the analysis from association towards causation. And a
+weighted or decorrelated aggregation of the spatial statistics would address the double
+counting identified in Section~\ref{sec:discussion}, though the results here suggest the
+per-class decomposition is the more useful object in any case.
+
+\newpage
+\begin{spacing}{1}
+\bibliographystyle{plain}
+\bibliography{bibba}
+\addcontentsline{toc}{section}{References}
+\end{spacing}
+
+\appendix
+\clearpage
+\pagenumbering{Alph}
+
+\section{Use of Generative AI}
+\label{app:ai}
+
+Generative AI was used during this project and is documented in the format required by the
+faculty guide \emph{Tabular Documentation of Generative AI Use}. The full tables are kept in
+the repository, in \texttt{AI\_DOCUMENTATION.md} for the code and repository, derived from a
+running record in \texttt{AI\_USAGE\_LOG.md}. Summarised, the assistance covered: implementing
+and debugging the training, attribution and scoring code; designing engineering and regression
+tests; planning experiments and controls, including the contiguous-random baseline; organising
+the repository; and language assistance during the writing of this report. Claude Code with
+Claude Opus 5 was the tool used during the rebuild reported here; earlier development also
+used Claude Sonnet 4.6, and ChatGPT was used for planning discussions and interpretation that
+produced no code.
+
+Every scientific decision recorded in the project log --- the choice of attribution
+configuration, the thresholds, the masking rule, and the interpretation of the results --- is
+mine, as is responsibility for the correctness of what is reported here. Individual entries in
+the log are marked with what remains to be verified personally.
+
+\section{Supporting Figures}
+\label{app:figures}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_insdel_paired.png}
+  \caption[Per-image insertion and deletion comparison]{Paired per-image evidence behind the insertion and deletion comparison: Grad-CAM
+           against ScoreCAM, the distribution of areas, and the advantage of each method over
+           the random ordering.}
+  \label{fig:insdel_paired}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_contiguous_examples.png}
+  \caption[Representative contiguous-random examples]{Three mechanically selected GTA5 images from the contiguous-random control, chosen
+           as the median, largest and smallest scattered-to-contiguous effect. Scattered
+           removal produces visible salt-and-pepper noise; the corresponding curves fall below
+           the reference score, indicating that the perturbation adds a cue rather than only
+           removing one.}
+  \label{fig:contiguous_examples}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_phase_j_maps.png}
+  \caption[Aggregate attribution maps by method and layer]{Aggregate attribution maps over all 100 images per domain for each method and
+           layer, together with the mean ego-vehicle region. The Cityscapes ego vehicle is the
+           same car in every frame, which is visible in the 100-image mean; the GTA5 one is a
+           broader and more variable band. Maps are normalised per image, so intensity shows
+           where attention falls rather than how strong it is.}
+  \label{fig:phasej_maps}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_semantic_examples.png}
+  \caption[Representative semantic attribution example]{The class with the largest density effect, traffic light, shown for one image per
+           domain selected as the median-enrichment image for that class. Label masks are
+           nearest-neighbour resampled and pixel-aligned with the attribution map.}
+  \label{fig:semantic_examples}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_scorecam_qa.png}
+  \caption[ScoreCAM attribution quality control]{Quality control for the ScoreCAM attribution set used as supporting evidence: input,
+           ScoreCAM at three layers and the fused map, with Grad-CAM at \texttt{layer3} for
+           comparison. One mechanically selected image per domain.}
+  \label{fig:scorecam_qa}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_scorecam_aggregate.png}
+  \caption[Aggregate ScoreCAM maps by layer and domain]{Aggregate ScoreCAM maps per layer and domain over 100 images each. A strong centre
+           blob identical in both domains would indicate a positional artefact rather than
+           content-driven attribution.}
+  \label{fig:scorecam_agg}
+\end{figure}
+
+\end{document}

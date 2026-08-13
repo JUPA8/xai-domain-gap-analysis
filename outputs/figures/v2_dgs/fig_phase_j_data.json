@@ -1,0 +1,285 @@
+{
+  "note": "numbers behind the Phase J figures",
+  "dgs_cohen": {
+    "gradcam|layer3|included": 0.5020945055945347,
+    "gradcam|layer3|excluded": 0.5881693652044232,
+    "gradcam|layer4|included": 1.8575472658236254,
+    "gradcam|layer4|excluded": 1.8249037691388525,
+    "scorecam|layer3|included": 0.8784267883916044,
+    "scorecam|layer3|excluded": 0.7436213345681111,
+    "scorecam|layer4|included": 1.6658166437312947,
+    "scorecam|layer4|excluded": 1.636360526222803
+  },
+  "ci95": {
+    "gradcam|layer3|included": [
+      0.32244776296015326,
+      0.7092339192072703
+    ],
+    "gradcam|layer3|excluded": [
+      0.4185888223374141,
+      0.805469353488532
+    ],
+    "gradcam|layer4|included": [
+      1.671728176669329,
+      2.0871542943727874
+    ],
+    "gradcam|layer4|excluded": [
+      1.6606353101093052,
+      2.036516652154734
+    ],
+    "scorecam|layer3|included": [
+      0.7747551937135722,
+      1.0090086921843575
+    ],
+    "scorecam|layer3|excluded": [
+      0.661019730514814,
+      0.8621105887947107
+    ],
+    "scorecam|layer4|included": [
+      1.4791006067865147,
+      1.9109799979695676
+    ],
+    "scorecam|layer4|excluded": [
+      1.4572513899310369,
+      1.892029663663851
+    ]
+  },
+  "axis_magnitude": {
+    "method": {
+      "mean": 0.22801452929228447,
+      "min": 0.15545196936368788,
+      "max": 0.37633228279706965
+    },
+    "layer": {
+      "mean": 1.0680790527894755,
+      "min": 0.7873898553396903,
+      "max": 1.3554527602290907
+    },
+    "bonnet": {
+      "mean": 0.07074498190666159,
+      "min": 0.029456117508491753,
+      "max": 0.1348054538234933
+    }
+  },
+  "per_metric_cohen_d": {
+    "tl": {
+      "gradcam|layer3|included": 0.6765870801193362,
+      "gradcam|layer3|excluded": 0.6765870801193362,
+      "gradcam|layer4|included": 2.8581757602217337,
+      "gradcam|layer4|excluded": 2.8581757602217337,
+      "scorecam|layer3|included": 0.5972183395178425,
+      "scorecam|layer3|excluded": 0.5972183395178425,
+      "scorecam|layer4|included": 2.729076342985604,
+      "scorecam|layer4|excluded": 2.729076342985604
+    },
+    "tr": {
+      "gradcam|layer3|included": 0.8317168907355598,
+      "gradcam|layer3|excluded": 0.8317168907355598,
+      "gradcam|layer4|included": 3.2549052974628605,
+      "gradcam|layer4|excluded": 3.2549052974628605,
+      "scorecam|layer3|included": 0.9872298065601908,
+      "scorecam|layer3|excluded": 0.9872298065601908,
+      "scorecam|layer4|included": 3.2809471223744806,
+      "scorecam|layer4|excluded": 3.2809471223744806
+    },
+    "bl": {
+      "gradcam|layer3|included": 0.195230355740465,
+      "gradcam|layer3|excluded": 0.14343025748980825,
+      "gradcam|layer4|included": 1.324153579058219,
+      "gradcam|layer4|excluded": 1.187311126420628,
+      "scorecam|layer3|included": 1.7021811302064995,
+      "scorecam|layer3|excluded": 1.164199207983636,
+      "scorecam|layer4|included": 0.5754487177950562,
+      "scorecam|layer4|excluded": 0.5396779240074056
+    },
+    "br": {
+      "gradcam|layer3|included": 0.441560312841292,
+      "gradcam|layer3|excluded": 0.3559492771000309,
+      "gradcam|layer4|included": 1.883383210095092,
+      "gradcam|layer4|excluded": 1.5821055553162495,
+      "scorecam|layer3|included": 1.0740693956959373,
+      "scorecam|layer3|excluded": 0.5369932370673092,
+      "scorecam|layer4|included": 0.7023051609500994,
+      "scorecam|layer4|excluded": 0.7066824536056633
+    },
+    "cb_ratio": {
+      "gradcam|layer3|included": 0.17747378731575117,
+      "gradcam|layer3|excluded": 0.11850649827603138,
+      "gradcam|layer4|included": 0.39015003291893563,
+      "gradcam|layer4|excluded": 0.16582050500992607,
+      "scorecam|layer3|included": 0.15099968868740032,
+      "scorecam|layer3|excluded": 0.7229029124471514,
+      "scorecam|layer4|included": 0.5985254898669109,
+      "scorecam|layer4|excluded": 0.01355930504469861
+    },
+    "h_entropy": {
+      "gradcam|layer3|included": 0.7300724267183644,
+      "gradcam|layer3|excluded": 1.0980223231634114,
+      "gradcam|layer4|included": 2.8894346175363825,
+      "gradcam|layer4|excluded": 2.8916789997463934,
+      "scorecam|layer3|included": 0.9559874392147526,
+      "scorecam|layer3|excluded": 1.1296192225327044,
+      "scorecam|layer4|included": 2.937198493213628,
+      "scorecam|layer4|excluded": 2.9525694315241506
+    },
+    "v_entropy": {
+      "gradcam|layer3|included": 0.524706609399871,
+      "gradcam|layer3|excluded": 0.7711939424327177,
+      "gradcam|layer4|included": 0.37079124424168036,
+      "gradcam|layer4|excluded": 0.42735077808435823,
+      "scorecam|layer3|included": 0.7637878489713412,
+      "scorecam|layer3|excluded": 0.004636547924069719,
+      "scorecam|layer4|included": 0.12793555665905418,
+      "scorecam|layer4|excluded": 0.19034114021243295
+    },
+    "gini": {
+      "gradcam|layer3|included": 0.625149435142637,
+      "gradcam|layer3|excluded": 0.6980330299275177,
+      "gradcam|layer4|included": 3.5012432582551676,
+      "gradcam|layer4|excluded": 3.5564089394079943,
+      "scorecam|layer3|included": 0.36993152754199476,
+      "scorecam|layer3|excluded": 0.2854190635147748,
+      "scorecam|layer4|included": 3.3305401233595258,
+      "scorecam|layer4|excluded": 3.385839241717626
+    },
+    "edge_score": {
+      "gradcam|layer3|included": 0.316353652337535,
+      "gradcam|layer3|excluded": 0.6000849875953951,
+      "gradcam|layer4|included": 0.24568839262255754,
+      "gradcam|layer4|excluded": 0.5003769605795295,
+      "scorecam|layer3|included": 1.3044359191284798,
+      "scorecam|layer3|excluded": 1.2643736735653206,
+      "scorecam|layer4|included": 0.7103727863772932,
+      "scorecam|layer4|excluded": 0.928551774533164
+    }
+  },
+  "gap_signs": {
+    "tl": {
+      "signs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "consistent": true
+    },
+    "tr": {
+      "signs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "consistent": true
+    },
+    "bl": {
+      "signs": [
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1
+      ],
+      "consistent": false
+    },
+    "br": {
+      "signs": [
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1
+      ],
+      "consistent": false
+    },
+    "cb_ratio": {
+      "signs": [
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1
+      ],
+      "consistent": false
+    },
+    "h_entropy": {
+      "signs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "consistent": true
+    },
+    "v_entropy": {
+      "signs": [
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "consistent": false
+    },
+    "gini": {
+      "signs": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1
+      ],
+      "consistent": false
+    },
+    "edge_score": {
+      "signs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "consistent": true
+    }
+  },
+  "aggregate_map_mean|gradcam|layer3|real": 0.2608845829963684,
+  "aggregate_map_mean|gradcam|layer4|real": 0.5983063578605652,
+  "aggregate_map_mean|scorecam|layer3|real": 0.4552627503871918,
+  "aggregate_map_mean|scorecam|layer4|real": 0.5719700455665588,
+  "ego_area|real": 0.06819315999746323,
+  "aggregate_map_mean|gradcam|layer3|synthetic": 0.20849013328552246,
+  "aggregate_map_mean|gradcam|layer4|synthetic": 0.39208662509918213,
+  "aggregate_map_mean|scorecam|layer3|synthetic": 0.4744850993156433,
+  "aggregate_map_mean|scorecam|layer4|synthetic": 0.383622407913208,
+  "ego_area|synthetic": 0.11484236270189285
+}

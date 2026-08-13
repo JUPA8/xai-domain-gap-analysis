@@ -1,0 +1,207 @@
+{
+  "rows": [
+    {
+      "phase": "1",
+      "item": "Literature review (domain gap, XAI metrics)",
+      "status": "DONE",
+      "evidence": "9 citation occurrences embedded at the point of use across 6 v2 modules (Selvaraju 2017, Wang 2020, Sundararajan 2017, Adebayo 2018, Petsiuk 2018, Eden 1961, Ben-David 2010, Cohen 1988, Lapuschkin 2019)",
+      "missing": ""
+    },
+    {
+      "phase": "1",
+      "item": "Dataset preprocessing",
+      "status": "DONE",
+      "evidence": "scripts/preprocess_v2.py; regression tests None passing (outputs/v2/preprocessing_checks_v2.json)",
+      "missing": ""
+    },
+    {
+      "phase": "1",
+      "item": "Split by SCENE/SEQUENCE",
+      "status": "NOT DONE",
+      "evidence": "splits.json is an IMAGE-LEVEL random split. Measured: 44/100 test real images share a Cityscapes sequence with train. Impact measured, not assumed: accuracy 1.0000 (leaked) vs 1.0000 (clean); mean |logit| 13.288 vs 13.173",
+      "missing": "a split that keeps whole Cityscapes sequences (and GTA5 scene groups, which have no sequence metadata at all) disjoint across train/val/test. Would require re-splitting and retraining the whole pipeline."
+    },
+    {
+      "phase": "1",
+      "item": "Dataset balancing (real vs synthetic)",
+      "status": "DONE",
+      "evidence": "splits.json verified 800/800 train, 100/100 val, 100/100 test - exactly balanced; 0 image-level overlap between splits",
+      "missing": ""
+    },
+    {
+      "phase": "1",
+      "item": "Reproduce baseline Step 1 (domain classifier)",
+      "status": "DONE",
+      "evidence": "scripts/train_v2.py -> outputs/v2/best_model_v2.pt (6d2e77d356af4795). test accuracy 1.0000, fresh hold-out 1.0000 on 600 images with zero split overlap; 7 documented defects fixed (CLASSIFIER_AUDIT.md)",
+      "missing": ""
+    },
+    {
+      "phase": "1",
+      "item": "Prepare XAI plan + sanity-check strategy",
+      "status": "DONE",
+      "evidence": "protocol fixed in code before results in every phase; acceptance criterion for the sanity check written into sanity_checks_v2.py before the run",
+      "missing": ""
+    },
+    {
+      "phase": "1",
+      "item": "MILESTONE: baseline ready + literature understood",
+      "status": "DONE",
+      "evidence": "classifier validated, literature embedded",
+      "missing": ""
+    },
+    {
+      "phase": "2",
+      "item": "XAI environment setup",
+      "status": "DONE",
+      "evidence": "Python 3.9.22 / torch 2.8.0 / torchvision 0.23.0 pinned in every summary JSON; numerical policy (cuDNN deterministic, TF32 off) recorded per run",
+      "missing": ""
+    },
+    {
+      "phase": "2",
+      "item": "Implement Grad-CAM + Integrated Gradients",
+      "status": "DONE",
+      "evidence": "xai/v2/gradcam_v2.py (200 maps, layers ['layer2', 'layer3', 'layer4']); xai/v2/methods_v2.py integrated_gradients; IG evaluated at 100/domain",
+      "missing": ""
+    },
+    {
+      "phase": "2",
+      "item": "Run sanity checks (Adebayo et al.)",
+      "status": "DONE",
+      "evidence": "criterion |rho|<0.3 after full randomization, N=100/domain. Grad-CAM -0.0768/-0.0743 PASS; ScoreCAM +0.1581 PASS; IG +0.4239 FAIL -> excluded",
+      "missing": ""
+    },
+    {
+      "phase": "2",
+      "item": "Add ScoreCAM + multi-method comparison",
+      "status": "DONE",
+      "evidence": "scripts/extract_scorecam_v2.py -> 200 maps, 0 degenerate; QA 25/25 gates; cross-method layer3 Spearman +0.3552",
+      "missing": ""
+    },
+    {
+      "phase": "2",
+      "item": "Quantitative XAI evaluation (insertion/deletion)",
+      "status": "DONE",
+      "evidence": "N=100/domain, 224 steps, 200 images, {'gradcam': 0, 'scorecam': 0} degenerate. Grad-CAM synthetic ins/del AUC 6.9767/2.2523. Plus the contiguous-random control (n=50) that resolved the deletion anomaly",
+      "missing": ""
+    },
+    {
+      "phase": "2",
+      "item": "MILESTONE: select reliable XAI methods",
+      "status": "DONE",
+      "evidence": "XAI_CONFIGURATION_DECISION.md - Grad-CAM layer3 PRIMARY on the rule Phase G declared in advance; ScoreCAM retained as validation; IG excluded",
+      "missing": ""
+    },
+    {
+      "phase": "3",
+      "item": "Attribution aggregation design (mean vs clustering)",
+      "status": "PARTIAL",
+      "evidence": "MEAN-based aggregation designed, implemented and used throughout (xai/v2/spatial_dgs_v2.py 9 metrics; semantic_dgs_v2.py per-class means)",
+      "missing": "the CLUSTERING alternative was never implemented, in V1 or V2, and was never compared against the mean. The Gantt phrased this as a design choice ('mean vs clustering'); only one arm exists."
+    },
+    {
+      "phase": "3",
+      "item": "Design Simple / Spatial Domain Gap Score",
+      "status": "DONE",
+      "evidence": "xai/v2/spatial_dgs_v2.py; 8 conditions computed; frozen config DGS_cohen 0.5021 (bonnet incl) / 0.5882 (excl); 1600 per-image rows in phase_j_per_image.csv",
+      "missing": ""
+    },
+    {
+      "phase": "3",
+      "item": "Label mapping (GTA <-> Cityscapes classes)",
+      "status": "DONE",
+      "evidence": "19 standard classes + ego vehicle; GTA5 palette index = Cityscapes labelId (verified Phase 0/1 and re-verified by the semantic gates: labels present for 200/200 manifest images, NEAREST resampling, alignment confirmed by independent ego-at-bottom and sky-at-top checks)",
+      "missing": ""
+    },
+    {
+      "phase": "3",
+      "item": "Develop Semantic Domain Gap Score (per-class attribution)",
+      "status": "DONE",
+      "evidence": "xai/v2/semantic_dgs_v2.py; 12 stable classes; SDGS_cohen(enrichment) 1.0229; per-image/per-class CSV with 16000 rows; area-vs-density separation (area/density correlation -0.179)",
+      "missing": ""
+    },
+    {
+      "phase": "3",
+      "item": "MILESTONE: finalize DGS approach (main + fallback)",
+      "status": "DONE",
+      "evidence": "main = Semantic DGS on enrichment; fallback/complementary = Spatial DGS; both reported, neither averaged into the other",
+      "missing": ""
+    },
+    {
+      "phase": "4",
+      "item": "Run controlled experiments",
+      "status": "DONE",
+      "evidence": "bonnet included/excluded (2), layer3/layer4 (2), Grad-CAM/ScoreCAM (2) = the 8 Phase J conditions; contiguous-random deletion control (N=50); parameter-randomization sanity ladder (5 stages); ego-vehicle occlusion ladder (7 conditions, egovehicle_probe_v2.json); Phase A shortcut ablations (6 conditions)",
+      "missing": ""
+    },
+    {
+      "phase": "4",
+      "item": "Compare with baseline metrics (FID/MMD)",
+      "status": "DONE (was PARTIAL at audit; FID added 2026-08-13)",
+      "evidence": "MMD DONE: RBF kernel, median-heuristic bandwidth, ImageNet-ResNet18 512-d features, n=100+100, MMD^2 unbiased 0.152848, permutation p=0.0000 (5000 permutations); large-sample check 0.158347. Frechet distance computed on ResNet18 features (174.70 / PCA-64 128.36)",
+      "missing": "nothing - TRUE FID was the gap found by this audit and has now been computed: InceptionV3 pool3 2048-d, project-aligned 114.13 and conventional 90.91 at n=2500; at the fixed manifest n=100 it is 172.98, i.e. -47% different - the rank-deficiency caveat declared in advance, confirmed by measurement"
+    },
+    {
+      "phase": "4",
+      "item": "Robustness analysis (multiple random seeds)",
+      "status": "DONE",
+      "evidence": "4 INDEPENDENTLY TRAINED checkpoints (seeds ['42', '101', '202', '303']), distinct hashes, identical splits/manifest/config. All test accuracy 1.0000. Spatial DGS 0.2840-0.7697 (CV 38.3%); Semantic DGS 0.6086-1.0229; 7/9 spatial directions stable; all seeds share the same semantic top-3",
+      "missing": ""
+    },
+    {
+      "phase": "4",
+      "item": "Cross-dataset validation (e.g. SYNTHIA)",
+      "status": "OPTIONAL / OUT OF SCOPE",
+      "evidence": "the Gantt phrases this as an example ('e.g. SYNTHIA'), not a named requirement. No second synthetic dataset exists locally: images/ = 2500 GTA5 frames, leftImg8bit_trainvaltest/ = Cityscapes. No equivalent cross-dataset validation was performed",
+      "missing": "a second synthetic domain. Requires a major dataset download, a new class mapping and a retrain for the new pair - explicitly out of the agreed scope. Conclusions are therefore stated as specific to the Cityscapes-GTA5 pair."
+    },
+    {
+      "phase": "4",
+      "item": "Analyze results + semantic interpretation",
+      "status": "DONE",
+      "evidence": "semantic_dgs_audit.json: per-class ranking with support-vs-density verdicts for all 12 stable classes; traffic_light d=2.73, pole area d=0.07 vs density d=1.52; ranking confirmed stable across 4 seeds",
+      "missing": ""
+    },
+    {
+      "phase": "5",
+      "item": "Maintain experiment logs and documentation",
+      "status": "DONE",
+      "evidence": "PROJECT_REBUILD_LOG.md (18 entries), RESULT_PROVENANCE.md, FINAL_FIGURE_CANDIDATES.md (F1-F22), AI_USAGE_LOG.md, AI_DOCUMENTATION.md, XAI_CONFIGURATION_DECISION.md, PROJECT_COMPLETION_MATRIX.md, CLASSIFIER_AUDIT.md",
+      "missing": ""
+    },
+    {
+      "phase": "5",
+      "item": "Write report (ongoing during experiments)",
+      "status": "NOT DONE",
+      "evidence": "LaTeX deliberately untouched under standing instruction",
+      "missing": "the entire report"
+    },
+    {
+      "phase": "5",
+      "item": "Refine report + final edits",
+      "status": "NOT DONE",
+      "evidence": "-",
+      "missing": "the entire report"
+    },
+    {
+      "phase": "5",
+      "item": "Prepare final slides",
+      "status": "NOT DONE",
+      "evidence": "-",
+      "missing": "the entire slide deck"
+    },
+    {
+      "phase": "6",
+      "item": "Buffer / debugging / contingency",
+      "status": "DONE",
+      "evidence": "used: 8 self-inflicted implementation/test defects found and fixed with the evidence retained (ScoreCAM baseline bug, CUDA generator, blur kernel truncation, np.roll wrap-around, IG batching criterion, LR plotting floor, raster-bias criterion, patch-sign test design)",
+      "missing": ""
+    },
+    {
+      "phase": "6",
+      "item": "Final submission preparation",
+      "status": "NOT DONE",
+      "evidence": "-",
+      "missing": "submission"
+    }
+  ]
+}

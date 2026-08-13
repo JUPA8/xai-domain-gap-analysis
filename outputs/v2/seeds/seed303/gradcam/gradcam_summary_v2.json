@@ -1,0 +1,40 @@
+{
+  "version": "v2",
+  "checkpoint": "outputs/v2/seeds/seed303/best_model_v2.pt",
+  "checkpoint_sha256_16": "ff454b9b76a0b33c",
+  "checkpoint_epoch": 28,
+  "preprocessing": "scripts/preprocess_v2.py (resize short side 224, centre crop 224)",
+  "manifest": "outputs/v2/attributions/sample_manifest_v2.json",
+  "manifest_seed": 42,
+  "gradcam_definition": {
+    "reference": "Selvaraju et al. 2017, eq. 1-2",
+    "alpha_k": "spatial mean of d(target)/dA_k",
+    "cam": "ReLU(sum_k alpha_k A_k)",
+    "target_score": "+logit for synthetic, -logit for real (true label, not prediction)",
+    "layers": [
+      "layer2",
+      "layer3",
+      "layer4"
+    ],
+    "upsampling": "bilinear to 224, align_corners=False",
+    "normalisation": "per-map division by its maximum",
+    "fusion": "equal-weight mean of the three normalised maps, renormalised"
+  },
+  "n_images": 200,
+  "n_real": 100,
+  "n_synthetic": 100,
+  "prediction_mismatches": [],
+  "device": "cpu",
+  "runtime_seconds": 18.2,
+  "environment": {
+    "python": "3.9.22",
+    "torch": "2.8.0",
+    "numpy": "2.0.2",
+    "platform": "macOS-15.5-arm64-arm-64bit"
+  },
+  "outputs": {
+    "raw_cams": "cams_raw_v2.npz",
+    "upsampled_cams": "cams_224_v2.npz",
+    "metadata": "gradcam_meta_v2.csv"
+  }
+}

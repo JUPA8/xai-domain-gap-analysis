@@ -1,0 +1,171 @@
+{
+  "note": "synthesis over existing artefacts; nothing recomputed, no definition changed",
+  "conventional": {
+    "fid": {
+      "FID (Inception pool3, project-aligned crops)": {
+        "n100": 186.19798778784582,
+        "n2500": 114.12907396740627
+      },
+      "FID (Inception pool3, conventional full frame)": {
+        "n100": 172.97779093194725,
+        "n2500": 90.9087976657838
+      }
+    },
+    "fd_resnet18_n100": 174.7044531337658,
+    "mmd2_n100": 0.15284818405804268,
+    "mmd2_p": 0.0,
+    "h_divergence_proxy": 1.0
+  },
+  "spatial": {
+    "dgs_included": 0.5020945055945347,
+    "dgs_excluded": 0.5881693652044232,
+    "bonnet_delta": 0.08607485960988848,
+    "seed_range": [
+      0.2839569829280387,
+      0.7697064487039782
+    ],
+    "seed_cv": 0.38288686493452223
+  },
+  "semantic": {
+    "sdgs": 1.0228515872915491,
+    "n_stable": 12,
+    "top5": [
+      "traffic_light",
+      "vegetation",
+      "pole",
+      "building",
+      "person"
+    ],
+    "pole": {
+      "n_real": 93,
+      "n_synth": 92,
+      "area_real_pct": 1.0721400455343426,
+      "area_synth_pct": 1.125819723269743,
+      "area_cohen_d": 0.06531643248343237,
+      "enrich_real": 0.8645503018641668,
+      "enrich_synth": 0.37922739985178744,
+      "enrich_gap": 0.4853229020123794,
+      "enrich_d": 1.5205479451313884,
+      "enrich_ci": [
+        0.38913003389101675,
+        0.5742314360283431
+      ],
+      "enrich_signed_d": 1.5205479451313884,
+      "mass_real_pct": 0.9519665813695992,
+      "mass_synth_pct": 0.40936913694866117,
+      "mass_d": 0.8025467383433474,
+      "mass_gap": 0.005425974444209381
+    },
+    "ego_vehicle": {
+      "n_real": 100,
+      "n_synth": 92,
+      "area_real_pct": 6.81931600765306,
+      "area_synth_pct": 12.482864664208076,
+      "area_cohen_d": 2.296385838733382,
+      "enrich_real": 1.9449185992256652,
+      "enrich_synth": 1.6986132818558426,
+      "enrich_gap": 0.24630531736982264,
+      "enrich_d": 0.38794447873088106,
+      "enrich_ci": [
+        0.062396265156141786,
+        0.42509012994105316
+      ],
+      "enrich_signed_d": 0.38794447873088106,
+      "mass_real_pct": 13.16199575524666,
+      "mass_synth_pct": 21.400889096773223,
+      "mass_d": 1.1158609408709774,
+      "mass_gap": -0.08238893341526562
+    },
+    "seed_range": [
+      0.6086288586838393,
+      1.0228515872915491
+    ]
+  },
+  "shared": [
+    "the two domains differ, decisively and not by chance",
+    "the difference is large by every scale used",
+    "the difference is visible in generic ImageNet features, so it is not an artefact of the domain classifier"
+  ],
+  "xai_only": [
+    "WHERE in the frame the model's evidence differs",
+    "WHICH semantic classes carry the difference (traffic_light, vegetation, pole in the real domain; road and sky in the synthetic one)",
+    "that the difference on those classes is a genuine attention preference and not a pixel-count artefact (pole: area d=0.07 vs density d=1.52)",
+    "that the ego-vehicle/camera-rig region is an AREA difference, not an attention preference - so the gap is not Clever Hans",
+    "how much of the measured gap depends on the analysis configuration (layer, method) and on the training seed"
+  ],
+  "conventional_only": [
+    "a calibrated, literature-comparable magnitude (FID) that can be quoted against other dataset pairs",
+    "a hypothesis test with a p-value (MMD permutation test)"
+  ],
+  "capability_matrix": {
+    "questions": [
+      "domains differ?",
+      "by how much?",
+      "p-value?",
+      "WHERE in frame?",
+      "WHICH classes?",
+      "area or preference?",
+      "rig artefact?",
+      "seed-stable?"
+    ],
+    "rows": [
+      "FID",
+      "MMD",
+      "H-div proxy",
+      "Spatial DGS",
+      "Semantic DGS"
+    ],
+    "matrix": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ]
+  }
+}

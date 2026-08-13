@@ -1,0 +1,14 @@
+{
+  "test_leaked": {
+    "n": 44,
+    "acc": 1.0,
+    "mean_abs_logit": 13.288100795454547
+  },
+  "test_clean": {
+    "n": 56,
+    "acc": 1.0,
+    "mean_abs_logit": 13.172603339285713
+  },
+  "holdout_leaked_n": 115,
+  "holdout_clean_n": 185
+}
